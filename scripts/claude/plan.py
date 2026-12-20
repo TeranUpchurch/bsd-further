@@ -103,7 +103,9 @@ def main():
                     C[i] |= C[j]
         cc = np.concatenate([C[k:k + 500].astype(np.float32) @ c.astype(np.float32) for k in range(0, n, 500)])
         budget = max(budget, float(cc.min()))                        # the smallest cone must fit somewhere
-        owner = -np.ones(n, dtype=np.int64); load = np.zeros(a.shards)
+        # no more shards than the work can fill: a small change should not occupy every runner
+        nsh = max(1, min(a.shards, int(np.ceil(float(c.sum()) / (0.6 * budget)))))
+        owner = -np.ones(n, dtype=np.int64); load = np.zeros(nsh)
         for i in np.argsort(-cc, kind='stable'):
             if cc[i] > budget or owner[i] >= 0:
                 continue
@@ -119,7 +121,7 @@ def main():
                 if load[s] + add > budget:
                     continue
                 owner[new] = s; load[s] += add
-        shards = [[rem[i] for i in np.where(owner == s)[0]] for s in range(a.shards)]
+        shards = [[rem[i] for i in np.where(owner == s)[0]] for s in range(nsh)]
         shards = [s for s in shards if s]
     if a.out:
         os.makedirs(a.out, exist_ok=True)
