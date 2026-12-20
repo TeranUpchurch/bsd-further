@@ -48,7 +48,6 @@ OAI.NumberTheory.BSD.RADCOM.Orthogonal
 OAI.NumberTheory.BSD.RADCOM.QMat.Algebra
 OAI.NumberTheory.BSD.RADCOM.QMat.Coords
 OAI.NumberTheory.BSD.RADCOM.QMat.Entries
-OAI.NumberTheory.BSD.RADCOM.RatReal
 OAI.NumberTheory.BSD.RADCOM.WeakLimit.Square
 OAI.NumberTheory.EllipticRank.ANG.Hull
 OAI.NumberTheory.EllipticRank.Apex.Burke.Mean
@@ -59,7 +58,6 @@ OAI.NumberTheory.EllipticRank.Apex.Wind.Faces
 OAI.NumberTheory.EllipticRank.Gems.Shape
 OAI.NumberTheory.EllipticRank.Geo.Prism
 OAI.NumberTheory.EllipticRank.Particle.Ledger
-OAI.NumberTheory.EllipticRank.Star.Hub
 OAI.NumberTheory.HeckeWeil.AR.Shift
 OAI.NumberTheory.HeckeWeil.E1.PrimeOne
 OAI.NumberTheory.HeckeWeil.EN.Registers
@@ -69,8 +67,6 @@ OAI.NumberTheory.HeckeWeil.M.Gauss.Process
 OAI.NumberTheory.RankCircuits.Analytic.Tiling
 OAI.NumberTheory.RankCircuits.Crystal.Burst
 OAI.NumberTheory.RankCircuits.Crystal.Pull
-OAI.NumberTheory.RankCircuits.Crystal.Quilt
-OAI.NumberTheory.RankCircuits.DeskTheory.InverseSum
 OAI.NumberTheory.RankCircuits.EC.Phase
 OAI.NumberTheory.RankCircuits.Flow.Deck
 OAI.NumberTheory.RankCircuits.Flow.Motion

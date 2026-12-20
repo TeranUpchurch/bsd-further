@@ -40,10 +40,14 @@ lemma ten_univ_emb (e : κ ↪ ι) (h : Pairwise (Commute on g))
     univ.ten g = univ.ten f * (univ.filter (· ∉ Set.range e)).ten g := by
   let rest := univ.filter (· ∉ Set.range e)
   have hd : Disjoint (univ.map e) rest := by
-    simp [rest, disjoint_left]
+    rw [disjoint_left]
+    intro i hi hir
+    obtain ⟨k,-,heq⟩ := mem_map.mp hi
+    exact (mem_filter.mp hir).2 ⟨k,heq⟩
   have hu : univ = univ.map e ∪ rest := by
     ext i
-    simp [rest]
+    simp only [rest, mem_union, mem_map, mem_filter, mem_univ, true_and, true_iff]
+    exact em (i ∈ Set.range e)
   refine (ten_congr hu (fun _ _ => rfl)).trans ?_
   rw [ten_union hd (fun _ _ _ _ hd => h hd), ten_map_embedding _ _ h (fun k _ => he k)]
 

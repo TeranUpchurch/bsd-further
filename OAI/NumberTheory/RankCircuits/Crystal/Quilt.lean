@@ -244,8 +244,9 @@ lemma hand_exists [NeZero n] (W : Suede R) (p m) (h : n = m*p^12) :
     have kx := killed f nice.det hx
     have kx' : p^12 • x = 0 := by
       rw [show p^12=p^6*p^6 by ring, mul_smul, kx, smul_zero]
-    exact LinearMap.mem_ker.mpr
-      (funext fun i => Subtype.ext (congrArg Subtype.val (congrFun kx' i)))
+    suffices ∀ i, p^12 • (x i : Pt) = 0 from
+      LinearMap.mem_ker.mpr (funext fun i => Subtype.ext (this i))
+    intro i; have e := congrArg Subtype.val (congrFun kx' i); exact e
   · exact (nice.card dn).trans (by ring)
   · rw [pair_card, pair_card, h]; ring
   · rintro e ⟨eq,ev⟩

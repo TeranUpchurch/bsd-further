@@ -1,4 +1,3 @@
-/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Rat.Cast.CharZero
@@ -65,14 +64,19 @@ theorem inv (hx : RatReal x) : RatReal x⁻¹ :=
   exact ⟨a / b, Rat.cast_div a b⟩
 
 @[simp] theorem pow (hx : RatReal x) (n : ℕ) : RatReal (x ^ n) := by
-  obtain ⟨a, rfl⟩ := hx
-  exact ⟨a ^ n, Rat.cast_pow a n⟩
+  induction n with
+  | zero => rw [pow_zero]; exact one
+  | succ n ih => rw [pow_succ]; exact ih.mul hx
 
-@[simp] theorem max (hx : RatReal x) (hy : RatReal y) : RatReal (max x y) :=
-  max_rec' _ hx hy
+@[simp] theorem max (hx : RatReal x) (hy : RatReal y) : RatReal (max x y) := by
+  rcases le_total x y with h | h
+  · rwa [max_eq_right h]
+  · rwa [max_eq_left h]
 
-@[simp] theorem min (hx : RatReal x) (hy : RatReal y) : RatReal (min x y) :=
-  min_rec' _ hx hy
+@[simp] theorem min (hx : RatReal x) (hy : RatReal y) : RatReal (min x y) := by
+  rcases le_total x y with h | h
+  · rwa [min_eq_left h]
+  · rwa [min_eq_right h]
 
 theorem abs (hx : RatReal x) : RatReal |x| := hx.max hx.neg
 

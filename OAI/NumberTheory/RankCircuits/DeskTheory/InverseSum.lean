@@ -1,4 +1,3 @@
-/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Analytic.PNT
@@ -21,12 +20,19 @@ variable {x y z : ℝ}
 
 lemma add (xy : x ≤ y) (yz : y ≤ z) (t : ℝ) :
     window x z t = window x y t + window y z t := by
-  have le {a b : ℝ} (h : a ≤ b) : primesLE (t+a) ⊆ primesLE (t+b) :=
-    fun _ hp => mem_primesLE.mpr ((mem_primesLE.mp hp).trans (add_le_add_left h t))
-  unfold window primesOC
-  rw [← Finset.sdiff_union_sdiff_cancel (le yz) (le xy),
-    Finset.sum_union (Finset.sdiff_disjoint.mono_right Finset.sdiff_subset)]
-  exact add_comm ..
+  have join : primesOC (t+x) (t+z) =
+      primesOC (t+x) (t+y) ∪ primesOC (t+y) (t+z) := by
+    ext p
+    simp only [Finset.mem_union,mem_primesOC]
+    constructor
+    · intro h
+      rcases le_or_gt (logp p) (t+y) with le|gt
+      · exact .inl ⟨h.1,le⟩
+      · exact .inr ⟨gt,h.2⟩
+    · rintro (h|h) <;> constructor <;> linarith
+  unfold window
+  rw [join, Finset.sum_union (Finset.disjoint_left.mpr ?_)]
+  exact fun _ a b => (mem_primesOC.mp a).2.not_gt (mem_primesOC.mp b).1
 
 lemma empty (yx : y ≤ x) (t : ℝ) : window x y t = 0 :=
   Finset.sum_eq_zero fun _ h => by rw [mem_primesOC] at h; linarith
