@@ -126,7 +126,7 @@ lemma clear_to_one {R : Type*} [CommRing R] (P : R → Prop)
     smul_mem' := mul
   }
   by_contra h
-  have hI : I ≠ ⊤ := fun e => h (show 1 ∈ I by rw [e]; trivial)
+  have hI : I ≠ ⊤ := I.ne_top_iff_one.mpr h
   obtain ⟨p,hp,hle⟩ := I.exists_le_maximal hI
   obtain ⟨d,hd⟩ := loc p
   exact d.property (hle hd)

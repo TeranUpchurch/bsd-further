@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C13.RatConvex
 import Mathlib.Tactic.LinearCombination
@@ -44,17 +45,12 @@ theorem Along.secant (h : Along D F w) (hx : x ∈ D)
 theorem Asc.sum {ι : Type*} (s : Finset ι) (v : ι → V)
     (h : ∀ i ∈ s, Asc D F (v i)) :
     Asc D F (∑ i ∈ s, v i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-    intro x hx t ht
-    simpa using hx
-  | @insert i s hi ih =>
-    intro x hx t ht
-    rw [Finset.sum_insert hi, smul_add, ← add_assoc]
-    obtain ⟨hy,h₁⟩ := h i (Finset.mem_insert_self ..) hx ht
-    obtain ⟨hz,h₂⟩ := ih (fun j hj => h j (Finset.mem_insert_of_mem hj)) hy ht
-    exact ⟨hz,h₁.trans h₂⟩
+  refine Finset.sum_induction v (Asc D F) (fun a b ha hb x hx t ht => ?_)
+    (fun x hx t ht => by simpa using hx) h
+  rw [smul_add, ← add_assoc]
+  obtain ⟨hy,h₁⟩ := ha hx ht
+  obtain ⟨hz,h₂⟩ := hb hy ht
+  exact ⟨hz,h₁.trans h₂⟩
 
 private theorem Along.prev (h : Along D F w) {d t : ℚ}
     (hd : 0 < d) (hx : x - d • w ∈ D) (ht : 0 ≤ t) :

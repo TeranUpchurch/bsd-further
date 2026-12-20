@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Analysis.Calculus.ContDiff.RCLike
@@ -97,12 +98,8 @@ lemma neg (hp : LipAt p x) : LipAt (fun y => -p y) x := by
 
 lemma sum {ι : Type*} {s : Finset ι} {g : ι → X → E} (h : ∀ i ∈ s, LipAt (g i) x) :
     LipAt (fun y => ∑ i ∈ s, g i y) x := by
-  classical
-  induction s using Finset.induction with
-  | empty => simp only [Finset.sum_empty]; exact const _
-  | @insert a s ha ih =>
-    simp only [Finset.sum_insert ha]
-    exact (h a (by simp)).add (ih (fun i hi => h i (by simp [hi])))
+  rw [← Finset.sum_fn s g]
+  exact Finset.sum_induction g (LipAt · x) (fun _ _ => add) (const 0) h
 
 
 variable [NormedSpace ℝ E] {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]

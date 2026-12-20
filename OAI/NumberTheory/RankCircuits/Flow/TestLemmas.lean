@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Flow.Test
@@ -27,11 +28,7 @@ variable {r : Read P Ω} {S T U : Test P Ω} {a b : Ω}
 @[simp] theorem mem_add : r ∈ S + T ↔ r ∈ S ∨ r ∈ T := Multiset.mem_add
 
 @[simp] theorem mem_sum {s : Finset ι} {T : ι → Test P Ω} :
-    r ∈ (∑ i ∈ s, T i) ↔ ∃ i ∈ s, r ∈ T i := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert _ _ ha ih => simp [ha, ih]
+    r ∈ (∑ i ∈ s, T i) ↔ ∃ i ∈ s, r ∈ T i := Multiset.mem_sum
 
 @[simp] theorem mem_pull {f : Ω → X} {T : Test P X} :
     r ∈ T.pull f ↔ ∃ s ∈ T, s.pull f = r := Multiset.mem_map
@@ -108,9 +105,8 @@ variable (g : ℝ)
   Multiset.map_add _ _ _
 
 @[simp] theorem sum_shift (s : Finset ι) (T : ι → Test P Ω) :
-    (∑ i ∈ s, T i).shift g = ∑ i ∈ s, (T i).shift g := by
-  let l : Test P Ω →+ Test P Ω := ⟨⟨(·.shift g), rfl⟩, fun _ _ ↦ add_shift ..⟩
-  exact map_sum l T s
+    (∑ i ∈ s, T i).shift g = ∑ i ∈ s, (T i).shift g :=
+  sum_retime (· + g) s T
 
 end
 
@@ -172,11 +168,7 @@ theorem Bounded.mono (h : T.Bounded d) (l : d ≤ e) : T.Bounded e :=
 
 @[simp] theorem bounded_pull {f : X → Ω} :
     (T.pull f).Bounded d ↔ T.Bounded d := by
-  constructor
-  · exact fun h r m ↦ h (r.pull f) (mem_pull.mpr ⟨r, m, rfl⟩)
-  · intro h r m
-    obtain ⟨s, ms, rfl⟩ := mem_pull.mp m
-    exact h s ms
+  simp [Bounded, Read.pull]
 
 theorem Bounded.retime (h : T.Bounded d) {g} (hg : Monotone g) :
     (T.retime g).Bounded (g d) := by

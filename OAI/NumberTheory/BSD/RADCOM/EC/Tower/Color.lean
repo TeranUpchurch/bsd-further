@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Defs
 public import OAI.NumberTheory.BSD.RADCOM.ST.QField
@@ -332,20 +333,25 @@ lemma mul {γ : Type} {E : QMat κ γ} {e : γ → C}
     · exact mul_mem (ha.mem i k) (h.symm ▸ he.mem k j)
     · rw [ha.eq_zero h, zero_mul]; exact zero_mem _
 
+/-- Entries equal to `q` where `P` holds and zero elsewhere. -/
+private lemma of_ite {P : ι → κ → Prop} [∀ i j, Decidable (P i j)] {q : ℍ}
+    (hA : ∀ i j, A i j = if P i j then q else 0) (hP : ∀ i j, P i j → c i = d j)
+    (hq : ∀ i j, P i j → q ∈ K (c i)) : A.Graded K c d := by
+  refine ⟨fun i j nz => ?_, fun i j => ?_⟩
+  · rw [hA] at nz
+    split at nz
+    · next h => exact hP i j h
+    · exact (nz rfl).elim
+  · rw [hA]
+    split
+    · next h => exact hq i j h
+    · exact zero_mem _
+
 lemma single {i j} (h : c i = d j) {x : ℍ} (hx : x ∈ K (c i)) :
     (single i j x).Graded K c d := by
   classical
-  constructor
-  · intro k l nz
-    rw [single_apply] at nz
-    split at nz
-    · next h' => rw [h'.1, h'.2]; exact h
-    · exact (nz rfl).elim
-  · intro k l
-    rw [single_apply]
-    split
-    · next h' => rw [h'.1]; exact hx
-    · exact zero_mem _
+  exact of_ite (single_apply i j x) (fun _ _ e => by rw [e.1, e.2]; exact h)
+    (fun _ _ e => by rw [e.1]; exact hx)
 
 lemma unitRow (i : ι) : (unitRow i).Graded K (fun _ => c i) c := by
   apply single
@@ -364,30 +370,12 @@ lemma scalar {x : ℍ} {a : C} (hx : x ∈ K a) :
 
 lemma diagId (s : Finset ι) : (diagId s).Graded K c c := by
   classical
-  constructor
-  · intro i j nz
-    rw [diagId_apply] at nz
-    split at nz
-    · next h => rw [h.2]
-    · exact (nz rfl).elim
-  · intro i j
-    rw [diagId_apply]; split
-    · exact one_mem _
-    · exact zero_mem _
+  exact of_ite (diagId_apply s) (fun _ _ e => congrArg c e.2) fun _ _ _ => one_mem _
 
 lemma select [Finite ι] {f : ι → κ} (hf : ∀ i, d (f i) = c i) :
     (select f).Graded K c d := by
   classical
-  constructor
-  · intro i j nz
-    rw [select_apply] at nz
-    split at nz
-    · next h => rw [← h, hf]
-    · exact (nz rfl).elim
-  · intro i j
-    rw [select_apply]; split
-    · exact one_mem _
-    · exact zero_mem _
+  exact of_ite (select_apply f) (fun _ _ e => by rw [← e, hf]) fun _ _ _ => one_mem _
 
 lemma one [Finite ι] : (1 : QMat ι ι).Graded K c c :=
   select (f := id) fun _ => rfl

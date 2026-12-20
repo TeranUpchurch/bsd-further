@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.RankCircuits.EC.Bichar
 public import OAI.NumberTheory.RankCircuits.EC.Monomial
@@ -191,10 +192,8 @@ lemma perfect (n : ℕ) [NeZero n] : (chi n).Perfect where
     rw [← pr_up, ← bar_grid (NeZero.ne n) x.up_mem]
     apply bar_period_of_phase
     intro y hy
-    let z := (n : ℚ)⁻¹ • y
-    have hz : n • z = y := by
-      rw [← Nat.cast_smul_eq_nsmul ℚ]
-      exact smul_inv_smul₀ (by exact_mod_cast NeZero.ne n) y
+    let z := Z.frac n y
+    have hz : n • z = y := Z.nsmul_frac n y
     let t : Grid n := ⟨pr z, mem_grid.mpr (by rw [← map_nsmul, hz, hy])⟩
     rw [← hz, phase.nsmul_right, ← pow_mul,
       ← chi_eq (x := t) rfl (pr_up x), chi_swap t x, h, inv_one]

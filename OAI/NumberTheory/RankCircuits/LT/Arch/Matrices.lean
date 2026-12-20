@@ -37,9 +37,8 @@ def pos (𝕜 : Type) [RCLike 𝕜] : Subgroup (GL2 𝕜) where
 lemma pos_iff {g : GL2 𝕜} : g ∈ pos 𝕜 ↔ IsSquare (det g : 𝕜) := Iff.rfl
 
 lemma pos_real {g : GL2 ℝ} : g ∈ pos ℝ ↔ 0 < (det g : ℝ) := by
-  rw [pos_iff]
-  refine ⟨fun h ↦ h.nonneg.lt_of_ne (det g).ne_zero.symm, fun h ↦ ?_⟩
-  exact ⟨_, (Real.mul_self_sqrt h.le).symm⟩
+  rw [pos_iff, Real.isSquare_iff]
+  exact (det g).ne_zero.symm.le_iff_lt
 
 lemma mem_pos_complex (g : GL2 ℂ) : g ∈ pos ℂ := by
   obtain ⟨z, hz⟩ := IsAlgClosed.exists_pow_nat_eq (det g : ℂ) Nat.zero_lt_two
@@ -53,8 +52,7 @@ instance : Components ℝ where
     have h : Continuous (fun g : GL2 ℝ ↦ (det g : ℝ)) := by fun_prop
     constructor
     · have : (pos ℝ : Set (GL2 ℝ)) = {g | 0 ≤ (det g : ℝ)} :=
-        Set.ext fun g ↦ pos_real.trans (lt_iff_le_and_ne.trans
-          (and_iff_left (det g).ne_zero.symm))
+        Set.ext fun _ ↦ pos_iff.trans Real.isSquare_iff
       rw [this]
       exact isClosed_le continuous_const h
     · rw [show (pos ℝ : Set (GL2 ℝ)) = {g | 0 < (det g : ℝ)} from

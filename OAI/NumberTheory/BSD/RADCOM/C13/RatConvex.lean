@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Topology.Instances.Rat
 import Mathlib.Tactic.LinearCombination
@@ -97,30 +98,20 @@ theorem MidConvex.left_deriv (h : MidConvex a f) (hx : a < x) :
     ∃ d : ℝ, Tendsto (fun t => (f x - f (x - t)) / t) (𝓝[>] (0:ℚ)) (𝓝 d) := by
   let r := x-a
   have rp : 0 < r := sub_pos.mpr hx
-  let g := fun t => (f x - f (x - t)) / t
-  let S := g '' Set.Ioc 0 r
-  have sn : S.Nonempty := Set.nonempty_Ioc.mpr rp |>.image g
-  have sb : BddAbove S := by
-    refine ⟨f (x+1) - f x, ?_⟩
-    rintro _ ⟨t, ⟨tp, tr⟩, rfl⟩
-    have xt : a ≤ x-t := le_sub_comm.mp tr
-    have h₁ := h.adjacent xt (sub_lt_self x tp) (lt_add_one x)
-    push_cast at h₁
-    simpa only [sub_sub_cancel, add_sub_cancel_left, div_one] using h₁
-  have gm : AntitoneOn g (Set.Ioc 0 r) := by
-    rintro s ⟨sp, _⟩ t ⟨tp, tr⟩ st
-    have xt : a ≤ x-t := le_sub_comm.mp tr
-    dsimp only [g]
+  refine ⟨_, AntitoneOn.tendsto_nhdsWithin_Ioo_right (Set.nonempty_Ioo.mpr rp) ?_ ?_⟩
+  · rintro s ⟨sp, _⟩ t ⟨tp, tr⟩ st
+    have xt : a ≤ x-t := le_sub_comm.mp tr.le
+    dsimp only
     rw [div_le_div_iff₀ (by exact_mod_cast tp) (by exact_mod_cast sp)]
     have h₁ := h.chord xt (sub_le_sub_left st x) (sub_le_self x sp.le)
     push_cast at h₁
     linear_combination h₁
-  refine ⟨sSup S, tendsto_order.mpr ⟨fun y hy => ?_, fun y hy => ?_⟩⟩
-  · obtain ⟨_, ⟨t, ht, rfl⟩, lt⟩ := exists_lt_of_lt_csSup sn hy
-    filter_upwards [Ioc_mem_nhdsGT ht.1] with s hs
-    exact lt.trans_le (gm ⟨hs.1, hs.2.trans ht.2⟩ ht hs.2)
-  · filter_upwards [Ioc_mem_nhdsGT rp] with t ht
-    exact lt_of_le_of_lt (le_csSup sb ⟨t, ht, rfl⟩) hy
+  · refine ⟨f (x+1) - f x, ?_⟩
+    rintro _ ⟨t, ⟨tp, tr⟩, rfl⟩
+    have xt : a ≤ x-t := le_sub_comm.mp tr.le
+    have h₁ := h.adjacent xt (sub_lt_self x tp) (lt_add_one x)
+    push_cast at h₁
+    simpa only [sub_sub_cancel, add_sub_cancel_left, div_one] using h₁
 
 /-- Affine on a rational half-line, tested at midpoint steps. -/
 @[expose]

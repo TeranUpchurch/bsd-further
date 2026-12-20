@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.HMat.Block
+import Mathlib.Analysis.Convex.Mul
 
 @[expose] public noncomputable section
 
@@ -111,15 +113,12 @@ lemma length_lower (hr : 0 < r) (i : Fin n) :
 
 private lemma upperAux {r s : ℝ} (hr : 1 ≤ r) (hs : s ∈ Set.Icc (0 : ℝ) 1) :
     path r s ^ a ≤ path (r ^ a) s := by
-  induction a with
-  | zero => simp [path]
-  | succ a ih =>
-    rw [pow_succ, pow_succ]
-    refine (mul_le_mul_of_nonneg_right ih (path_pos (zero_lt_one.trans_le hr) hs).le).trans ?_
-    have H := mul_nonneg (mul_nonneg hs.1 (sub_nonneg.mpr hs.2))
-      (mul_nonneg (sub_nonneg.mpr hr) (sub_nonneg.mpr (one_le_pow₀ (n := a) hr)))
-    unfold path
-    linarith
+  -- Convexity of `x ↦ x ^ a` on `[0, ∞)`, between the points `1` and `r`.
+  have h := (convexOn_pow (𝕜 := ℝ) a).2 (Set.mem_Ici.mpr zero_le_one)
+    (Set.mem_Ici.mpr (zero_le_one.trans hr)) (sub_nonneg.mpr hs.2) hs.1 (sub_add_cancel 1 s)
+  simp only [smul_eq_mul, one_pow, mul_one] at h
+  rw [show path r s = 1 - s + s * r by unfold path; ring]
+  exact h.trans_eq (by unfold path; ring)
 
 /-- Uniform length excess, using any parameter upper bound ≥1. -/
 lemma length_upper (hr : r ≤ r') (h : 1 ≤ r') (i : Fin n) :

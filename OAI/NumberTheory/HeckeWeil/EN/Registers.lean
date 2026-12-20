@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
@@ -32,12 +33,8 @@ abbrev l : Filter s.idx := s.ul
 def cost (x : s.idx → Type) (i : s.idx) : ℝ :=
   s.weight i * Real.log (Nat.card (x i))
 
-lemma cost_nonneg (x : s.idx → Type) (i : s.idx) : 0 ≤ s.cost x i := by
-  unfold cost
-  refine mul_nonneg (s.nonneg i) ?_
-  rcases Nat.eq_zero_or_pos (Nat.card (x i)) with h | h
-  · simp [h]
-  · exact Real.log_nonneg (by exact_mod_cast Nat.succ_le_of_lt h)
+lemma cost_nonneg (x : s.idx → Type) (i : s.idx) : 0 ≤ s.cost x i :=
+  mul_nonneg (s.nonneg i) (Real.log_natCast_nonneg _)
 
 /-- The regime of single, fixed labels. -/
 abbrev single : Scale where

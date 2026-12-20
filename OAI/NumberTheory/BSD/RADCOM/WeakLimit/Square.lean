@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import Mathlib.MeasureTheory.Function.L2Space
 public import OAI.NumberTheory.BSD.RADCOM.WeakLimit.Portmanteau
@@ -109,13 +110,8 @@ lemma sub (hf : SqBound l μ f) (hg : SqBound l μ g) :
 
 lemma sum {J : Type*} {s : Finset J} {k : J → α → ℝ} (h : ∀ j ∈ s, SqBound l μ (k j)) :
     SqBound l μ (fun x => ∑ j ∈ s, k j x) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using zero l μ
-  | @insert i s hi ih =>
-    simp only [Finset.sum_insert hi]
-    simp only [Finset.forall_mem_insert] at h
-    exact h.1.add (ih h.2)
+  rw [← Finset.sum_fn]
+  exact Finset.sum_induction k (SqBound l μ) (fun _ _ => add) (zero l μ) h
 
 lemma mul (hf : SqBound l μ (fun x => f x ^ 2)) (hg : SqBound l μ (fun x => g x ^ 2))
     (cf : Continuous f) (cg : Continuous g) : SqBound l μ (fun x => f x * g x) := by
@@ -178,11 +174,7 @@ lemma SqBound.tendsto (hf : SqBound l μ f) (h : WeakLimit l μ ν) :
   have hn := h.integral_le_of_nonneg (hf.cont.pow 2) (fun _ => sq_nonneg _) hC
   have := h.finite
   refine Metric.tendsto_nhds.mpr fun ε hε => ?_
-  obtain ⟨a,ha,ha'⟩ : ∃ a : ℝ, 0 < a ∧ a * C < ε / 3 := by
-    rcases le_or_gt C 0 with h0 | h0
-    · exact ⟨1, one_pos, by linarith⟩
-    · obtain ⟨a,ha,ha'⟩ := exists_between (by positivity : (0:ℝ) < ε / 3 / C)
-      exact ⟨a,ha,(lt_div_iff₀ h0).mp ha'⟩
+  obtain ⟨a,ha,ha'⟩ := exists_pos_mul_lt (by positivity : (0:ℝ) < ε / 3) C
   let k (x) := f x / (1 + a * |f x|)
   have hp (x) : 0 < 1 + a * |f x| := by positivity
   have kc : Continuous k := hf.cont.div
@@ -210,7 +202,7 @@ lemma SqBound.tendsto (hf : SqBound l μ f) (h : WeakLimit l μ ν) :
     rw [dist_eq_norm, ← integral_sub fi ik]
     refine (norm_integral_le_of_norm_le (hr.1.const_mul a) (Eventually.of_forall ke)).trans_lt ?_
     rw [integral_const_mul]
-    exact (mul_le_mul_of_nonneg_left hr.2 ha.le).trans_lt ha'
+    exact (mul_le_mul_of_nonneg_left hr.2 ha.le).trans_lt ((mul_comm a C).trans_lt ha')
   filter_upwards [h.eventually_finite,hC,
     Metric.tendsto_nhds.mp (h.integral kc kb) (ε / 3) (by positivity)] with i _ hi eb
   calc

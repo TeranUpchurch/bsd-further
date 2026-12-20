@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Coords
 
@@ -75,14 +76,18 @@ theorem entriesIn_sum {α : Type*} {t : Finset α} {f : α → QMat ι κ}
   rw [sum_apply]
   exact sum_mem (fun x hx => h x hx i j)
 
+private theorem entriesIn_ite {P : ι → κ → Prop} [∀ i j, Decidable (P i j)] {q : ℍ}
+    (hA : ∀ i j, A i j = if P i j then q else 0) (hq : q ∈ s) : A.EntriesIn s := by
+  intro i j
+  rw [hA]
+  split
+  · exact hq
+  · exact zero_mem s
+
 @[simp] theorem entriesIn_select (s : S) [Finite ι] (f : ι → κ) :
     (select f).EntriesIn s := by
   classical
-  intro i j
-  rw [select_apply]
-  split
-  · exact one_mem s
-  · exact zero_mem s
+  exact entriesIn_ite (select_apply f) (one_mem s)
 
 @[simp] theorem entriesIn_pick (s : S) (t : Finset ι) :
     (pick t).EntriesIn s :=
@@ -95,22 +100,14 @@ theorem entriesIn_sum {α : Type*} {t : Finset α} {f : α → QMat ι κ}
 @[simp] theorem entriesIn_diagId (s : S) (t : Finset ι) :
     (diagId t).EntriesIn s := by
   classical
-  intro i j
-  rw [diagId_apply]
-  split
-  · exact one_mem s
-  · exact zero_mem s
+  exact entriesIn_ite (diagId_apply t) (one_mem s)
 
 @[simp] theorem entriesIn_single {i : ι} {j : κ} {q : ℍ} :
     (single i j q).EntriesIn s ↔ q ∈ s := by
   classical
   constructor
   · intro h; simpa [single_apply] using h i j
-  · intro h k l
-    rw [single_apply]
-    split
-    · exact h
-    · exact zero_mem s
+  · exact entriesIn_ite (single_apply i j q)
 
 @[simp] theorem entriesIn_unitRow (s : S) (i : ι) : (unitRow i).EntriesIn s :=
   entriesIn_single.mpr (one_mem s)

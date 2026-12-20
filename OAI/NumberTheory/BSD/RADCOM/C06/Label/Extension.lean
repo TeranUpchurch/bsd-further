@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C06.Label.Induction
 public import Mathlib.MeasureTheory.SetAlgebra
@@ -101,11 +102,6 @@ end OnGen
 
 section Measured
 
-private lemma denseEq {δ γ : Type*} [TopologicalSpace δ] [TopologicalSpace γ] [T2Space γ]
-    {d : Set δ} (hd : Dense d) {f g : δ → γ} (hf : Continuous f) (hg : Continuous g)
-    (h : ∀ x ∈ d, f x = g x) (x : δ) : f x = g x :=
-  closure_minimal (t := {x | f x = g x}) (fun x hx ↦ h x hx) (isClosed_eq hf hg) (hd x)
-
 variable {μ : Measure α}
 
 private def mc (s : MeasuredSets μ) : MeasuredSets μ := ⟨s.1ᶜ, s.2.compl⟩
@@ -171,17 +167,18 @@ lemma exists_of_law [CompleteSpace R] (μ : Measure α)
   have hd := h.dense μ
   obtain ⟨f, cf, ef⟩ := h.exists_continuous μ hm
   have fc (s) : f (mc s) = 1 - f s :=
-    denseEq hd (cf.comp cont_mc) (continuous_const.sub cf)
+    congrFun (Continuous.ext_on hd (cf.comp cont_mc) (continuous_const.sub cf)
       (fun t ht ↦ (ef _ (h.alg.compl_mem ht)).trans
-        ((h.compl ht).trans (congrArg (1 - ·) (ef t ht).symm))) s
+        ((h.compl ht).trans (congrArg (1 - ·) (ef t ht).symm)))) s
   have fi (s t) : f (mi s t) = f s * f t :=
-    denseEq (hd.prod hd) (cf.comp cont_mi) ((cf.comp continuous_fst).mul (cf.comp continuous_snd))
+    congrFun (Continuous.ext_on (hd.prod hd) (cf.comp cont_mi)
+      ((cf.comp continuous_fst).mul (cf.comp continuous_snd))
       (fun z hz ↦ (ef _ (h.alg.inter_mem hz.1 hz.2)).trans
-        ((h.inter hz.1 hz.2).trans (congrArg₂ (· * ·) (ef z.1 hz.1).symm (ef z.2 hz.2).symm))) (s, t)
+        ((h.inter hz.1 hz.2).trans (congrArg₂ (· * ·) (ef z.1 hz.1).symm (ef z.2 hz.2).symm)))) (s, t)
   have fm (s : MeasuredSets μ) : μ s.1 = ENNReal.ofReal (rr (f s)) :=
-    denseEq hd MeasuredSets.continuous_measure
+    congrFun (Continuous.ext_on hd MeasuredSets.continuous_measure
       (ENNReal.continuous_ofReal.comp (continuous_rr.comp cf))
-      (fun t ht ↦ (hm _ ht).trans (congrArg (fun x ↦ ENNReal.ofReal (rr x)) (ef t ht).symm)) s
+      (fun t ht ↦ (hm _ ht).trans (congrArg (fun x ↦ ENNReal.ofReal (rr x)) (ef t ht).symm))) s
   let L : Label R α := {
     event := fun s ↦ if hs : MeasurableSet s then f ⟨s, hs⟩ else 0
     law := μ

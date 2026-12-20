@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Geo.Bfold
@@ -18,8 +19,7 @@ private theorem count_flip [Finite H] (f g : H →* H)
     (exact_f : f.ker ≤ g.range) (complex : f.range ≤ g.ker) :
     g.ker ≤ f.range := by
   have size (h : H →* H) : Nat.card H = Nat.card h.range * Nat.card h.ker := by
-    simpa only [Nat.card_congr (QuotientGroup.quotientKerEquivRange h).toEquiv] using
-      h.ker.card_eq_card_quotient_mul_card_subgroup
+    rw [← h.ker.card_mul_index, Subgroup.index_ker, mul_comm]
   refine (Subgroup.eq_of_le_of_card_ge complex ?_).ge
   apply (mul_le_mul_iff_right₀ (Nat.card_pos (α := g.range))).mp
   rw [← size, size f, mul_comm _ (Nat.card f.ker)]

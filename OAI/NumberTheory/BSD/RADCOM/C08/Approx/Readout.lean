@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Mix
 import Mathlib.Tactic.Linarith
@@ -257,12 +258,8 @@ theorem kernel_weights [DecidableEq L] (f : L → R) (s : Finset L) (U : Cut R)
 
 omit [Lab R] in
 theorem op_comm (list : List I) (a : I → R) {g : R}
-    (h : ∀ i ∈ list, Commute g (a i)) : Commute g (op list a) := by
-  induction list with
-  | nil => simp
-  | cons i list ih =>
-    rw [op_cons]
-    exact (h i (by simp)).mul_right (ih fun j hj => h _ (by simp [hj]))
+    (h : ∀ i ∈ list, Commute g (a i)) : Commute g (op list a) :=
+  Commute.list_prod_right _ _ (List.forall_mem_map.mpr h)
 
 omit [Lab R] in
 theorem op_zero (list : List I) (nd : list.Nodup) (a : I → R) {v : R} {i : I}

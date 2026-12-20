@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
@@ -147,12 +148,7 @@ theorem tiling_basis [DecidableEq ι] [AddCommGroup G] (e : ι → G →+ ℝ)
     exact (mul_le_of_le_one_right (norm_nonneg _) hj.2.le).trans
       (norm_le_pi_norm (fun i ↦ e i (b j)) i)
   · exact (MeasurableSet.univ_pi (fun _ ↦ measurableSet_Ico)).preimage f.symm.continuous.measurable
-  · have heq : f.symm ⁻¹' U = f '' U := by
-      ext y; constructor
-      · exact fun hy ↦ ⟨_, hy, f.apply_symm_apply _⟩
-      · rintro ⟨x, hx, rfl⟩
-        simpa
-    rw [heq]
+  · rw [← f.image_eq_preimage_symm]
     change volume (A.toLin' '' U) = _
     rw [Measure.addHaar_image_linearMap, hA]
     simp [U, volume_pi, Measure.pi_pi]

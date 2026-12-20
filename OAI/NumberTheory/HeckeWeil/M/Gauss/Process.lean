@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.M.Gauss.Model
 public import Mathlib.Probability.Distributions.Gaussian.IsGaussianProcess.Independence
@@ -19,13 +20,8 @@ variable {ι κ J : Type*}
 lemma coeffs [Fintype J] (L : StrongDual ℝ (J → ℝ)) :
     ∃ a : J → ℝ, ∀ x, L x = ∑ j, a j * x j := by
   classical
-  let e (j : J) : J → ℝ := fun k => if j = k then 1 else 0
-  refine ⟨fun j => L (e j), fun x => ?_⟩
-  have h : x = ∑ j, x j • e j := by
-    ext j
-    simp [Finset.sum_apply, e]
-  conv_lhs => rw [h, map_sum]
-  simp [mul_comm]
+  refine ⟨fun j => L fun k => if j = k then 1 else 0, fun x => ?_⟩
+  simpa [mul_comm] using L.toLinearMap.pi_apply_eq_sum_univ x
 
 lemma sample_ext {P Q : Measure (Sample ι)} [IsFiniteMeasure P] [IsFiniteMeasure Q]
     (h : ∀ (I : Finset ι) (a : I → ℝ),

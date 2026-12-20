@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import Mathlib.RingTheory.Algebraic.Integral
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
@@ -59,12 +60,8 @@ private theorem integral_of_all [Algebra A K]
     exact h _ (fun a => W.property ⟨a,rfl⟩) x
   let : Algebra A S := (algebraMap A K).rangeRestrict.toAlgebra
   have : IsScalarTower A S K := IsScalarTower.of_algebraMap_eq' rfl
-  have : Algebra.IsIntegral A S := by
-    constructor
-    intro x
-    have : Function.Surjective (algebraMap A S) := (algebraMap A K).rangeRestrict_surjective
-    obtain ⟨a,rfl⟩ := this x
-    exact isIntegral_algebraMap
+  have : Algebra.IsIntegral A S :=
+    Algebra.isIntegral_of_surjective (algebraMap A K).rangeRestrict_surjective
   exact Algebra.IsIntegral.trans S
 
 private theorem residue_all (V : ValuationSubring K) (f : A →+* V)

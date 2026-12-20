@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Space
 public import Mathlib.RingTheory.Valuation.ValuationSubring
@@ -30,14 +31,7 @@ instance [X.ValProper] [Y.ValProper] : (X.prod Y).ValProper where
 
 instance {ι : Type} {F : ι → Space A} [∀ i, (F i).ValProper] :
     (pi F).ValProper where
-  bijective O _ _ f hf := by
-    have h i := ValProper.bijective (X := F i) O f hf
-    constructor
-    · intro _ _ he
-      exact funext fun i => (h i).1 (congrFun he i)
-    · intro y
-      choose x hx using fun i => (h i).2 (y i)
-      exact ⟨x, funext hx⟩
+  bijective O _ _ f hf := .piMap fun i => ValProper.bijective (X := F i) O f hf
 
 instance [X.ValProper] {B : Type} [CommRing B] (φ : A →+* B) :
     (X.base φ).ValProper where

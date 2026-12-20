@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Line
 public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
 public import Mathlib.RingTheory.Coprime.Basic
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # Base-point-free pairs of sections
@@ -101,15 +103,8 @@ private theorem coprime_kernel {R : Type*} [CommRing R] {s t a b : R}
     (h : IsCoprime s t) (e : t*a = s*b) :
     ∃ x, a = s*x ∧ b = t*x := by
   obtain ⟨u,v,h⟩ := h
-  refine ⟨u*a+v*b, ?_, ?_⟩
-  · calc
-      a = (u*s+v*t)*a := by rw [h, one_mul]
-      _ = s*(u*a+v*b) := by rw [add_mul, mul_assoc v, e, mul_add, mul_left_comm s v,
-        mul_left_comm s u, mul_assoc]
-  · calc
-      b = (u*s+v*t)*b := by rw [h, one_mul]
-      _ = t*(u*a+v*b) := by rw [add_mul, mul_assoc u, ← e, mul_add, mul_left_comm t v,
-        mul_left_comm t u, mul_assoc]
+  exact ⟨u*a+v*b, by linear_combination (-a) * h + v * e,
+    by linear_combination (-b) * h - u * e⟩
 
 private theorem bpf_div_one {N : Line X} {x : X.Fn} (hs : s ∈ L.sects)
     (h : s*x ∈ (L+N).sects) {R : LR A} (t : X.Test R) (hu : IsUnit (t.tgt s)) :

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C09.Volume.Edges
@@ -44,9 +45,7 @@ lemma sum_verase {M : Type*} [AddCommMonoid M] [Fintype ι] (i : ι) (f : ι →
     (∑ j : {j // j ≠ i}, f j) + f i = ∑ j, f j := by
   classical
   rw [add_comm]
-  convert (Fintype.sum_eq_add_sum_compl i f).symm using 1
-  congr 1
-  exact (Finset.sum_subtype _ (fun _ => by simp) f).symm
+  convert (Fintype.sum_eq_add_sum_subtype_ne f i).symm
 
 variable [Finite ι] [Finite κ]
 

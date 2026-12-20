@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.C08.Profile.Defs
@@ -118,16 +119,10 @@ lemma m_sup_add_m_inf : i.m (P ⊔ Q) + i.m (P ⊓ Q) = i.m P + i.m Q := by
     measureReal_union_add_inter Q.measurableSet_hypo (i.finite _) (i.finite _)]
 
 lemma M_sup_add_M_inf : i.M (P ⊔ Q) + i.M (P ⊓ Q) = i.M P + i.M Q := by
-  classical
-  have hi := fun S => (i.integrableOn_R S).integrable_indicator S.measurableSet_hypo
-  simp only [M, ← integral_indicator (Profile.measurableSet_hypo _),
-    ← integral_add (hi _) (hi _)]
-  apply integral_congr_ae
-  refine .of_forall (fun x => ?_)
-  rw [Profile.hypo_sup, Profile.hypo_inf]
-  by_cases hp : x ∈ P.hypo <;> by_cases hq : x ∈ Q.hypo <;>
-    simp only [indicator, mem_union, mem_inter_iff, hp, hq, true_or, false_or,
-      true_and, false_and, ↓reduceIte, add_zero, zero_add]
+  unfold M
+  rw [← integral_add_measure (i.integrableOn_R _) (i.integrableOn_R _),
+    ← integral_add_measure (i.integrableOn_R _) (i.integrableOn_R _),
+    Profile.hypo_sup, Profile.hypo_inf, Measure.restrict_union_add_inter _ Q.measurableSet_hypo]
 
 lemma δ_nonneg : 0 ≤ i.δ P Q := measureReal_nonneg
 

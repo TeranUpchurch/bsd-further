@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Color
 
@@ -131,8 +132,7 @@ variable {p q : Finset Pos}
 
 @[simp] lemma marks_union (p q : Finset Pos) : marks (p ∪ q) = marks p ∪ marks q := by
   unfold marks
-  rw [Finset.image_union, Finset.image_union]
-  rw [Finset.union_assoc, Finset.union_assoc, Finset.union_left_comm (q.image a)]
+  rw [Finset.image_union, Finset.image_union, Finset.union_union_union_comm]
 
 lemma marks_mono (h : p ⊆ q) : marks p ⊆ marks q :=
   Finset.union_subset_union (Finset.image_subset_image h) (Finset.image_subset_image h)
@@ -318,27 +318,16 @@ lemma Shift.glue (hf : Shift p i f) (hg : Shift q i g)
   let a (x : Pos) := if x ∈ p then f x else g x
   have e₁ : Set.EqOn a f p := fun _ h => ite_eq_left h
   have e₂ : Set.EqOn a g q := fun _ h => ite_eq_right (Finset.disjoint_right.mp d h)
-  refine ⟨a, ⟨?_, ?_, ?_⟩, e₁, e₂⟩
-  · intro x h
-    rcases Finset.mem_union.mp h with h|h
-    · rw [e₁ h]
-      exact hf.mapsTo h
-    · rw [e₂ h]
-      exact hg.mapsTo h
-  · have sep (x y : Pos) (hx : x ∈ p) (hy : y ∈ q) : a x ≠ a y := by
-      rw [e₁ hx, e₂ hy]
-      intro h
-      apply Finset.disjoint_left.mp d' (Finset.mem_image_of_mem f hx)
-      rw [h]
-      exact Finset.mem_image_of_mem g hy
-    intro x hx y hy
-    rcases Finset.mem_union.mp hx with hx|hx <;> rcases Finset.mem_union.mp hy with hy|hy
-    · rw [e₁ hx, e₁ hy]; exact hf.inj hx hy
-    · exact fun h => ((sep _ _ hx hy) h).elim
-    · exact fun h => ((sep _ _ hy hx) h.symm).elim
-    · rw [e₂ hx, e₂ hy]; exact hg.inj hx hy
+  rw [Finset.coe_union]
+  refine ⟨a, ⟨(hf.mapsTo.congr e₁.symm).union (hg.mapsTo.congr e₂.symm), ?_, ?_⟩, e₁, e₂⟩
+  · rw [Set.injOn_union (Finset.disjoint_coe.mpr d)]
+    refine ⟨hf.inj.congr e₁.symm, hg.inj.congr e₂.symm, fun x hx y hy h => ?_⟩
+    rw [e₁ hx, e₂ hy] at h
+    apply Finset.disjoint_left.mp d' (Finset.mem_image_of_mem f hx)
+    rw [h]
+    exact Finset.mem_image_of_mem g hy
   · intro x hx
-    rcases Finset.mem_union.mp hx with hx|hx
+    rcases hx with hx|hx
     · rw [e₁ hx]; exact hf.kind _ hx
     · rw [e₂ hx]; exact hg.kind _ hx
 

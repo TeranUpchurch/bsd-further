@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 import Mathlib.RepresentationTheory.Homological.GroupCohomology.Hilbert90
@@ -104,10 +105,8 @@ lemma cyclic [CharZero K] [CompleteSpace K]
     change 1 < ‖algebraMap K L u‖
     simpa using hu
   have T : {x : L | ‖x‖ = 1} ∈ 𝓝 1 := by
-    filter_upwards [Metric.ball_mem_nhds _ zero_lt_one] with z hz
-    rw [Metric.mem_ball, dist_eq_norm] at hz
-    have e : ‖z + -1‖ < max ‖z‖ ‖(-1 : L)‖ := lt_max_of_lt_right (by simpa [← sub_eq_add_neg])
-    simpa using IsUltrametricDist.norm_eq_of_add_norm_lt_max e
+    filter_upwards [(IsUltrametricDist.isOpen_sphere (0 : L) one_ne_zero).mem_nhds (by simp)]
+      with z hz using mem_sphere_zero_iff_norm.mp hz
   obtain ⟨A, r, inj, n, small, sync⟩ := orbit hr T
   let U : Subgroup Lˣ := r.range.toSubgroup
   refine norm_index D N exactN ?_ _ Module.finrank_pos.ne' x hx hxN U ?_ ?_ ?_

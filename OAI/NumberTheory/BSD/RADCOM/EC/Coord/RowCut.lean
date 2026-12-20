@@ -60,17 +60,8 @@ lemma cutRows_mulVec_le (x : κ → R) (h : k ≤ n) (i : Fin k) :
 
 lemma cutRows_mulVec_zero_iff (x : κ → R) :
     (cutRows k M).mulVec x = 0 ↔ ∀ i : Fin n, i.val < k → M.mulVec x i = 0 := by
-  constructor
-  · intro h i hi
-    have := congrFun h ⟨i,hi⟩
-    rw [cutRows_mulVec, dite_eq_left (show _ from i.isLt)] at this
-    exact this
-  · intro h
-    ext i
-    rw [cutRows_mulVec]
-    split
-    · exact h _ i.isLt
-    · rfl
+  simp only [funext_iff, cutRows_mulVec, Pi.zero_apply, dite_eq_right_iff]
+  exact ⟨fun h i hi => h ⟨i, hi⟩ i.isLt, fun h i hi => h ⟨i, hi⟩ i.isLt⟩
 
 variable (k)
 

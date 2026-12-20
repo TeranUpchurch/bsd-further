@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.Tower.Color
@@ -69,13 +70,11 @@ def footprint (S : Finset Edge) : Finset ℕ := S.biUnion Edge.supp
 
 variable {s t : Finset ℕ} {S T : Finset Edge} {e : Edge}
 
-lemma supp_subset (h : e ∈ S) : e.supp ⊆ footprint S := fun _ hi =>
-  Finset.mem_biUnion.mpr ⟨e, h, hi⟩
+lemma supp_subset (h : e ∈ S) : e.supp ⊆ footprint S :=
+  Finset.subset_biUnion_of_mem Edge.supp h
 
-lemma footprint_mono (h : S ⊆ T) : footprint S ⊆ footprint T := by
-  intro i hi
-  obtain ⟨e, he, hi⟩ := Finset.mem_biUnion.mp hi
-  exact supp_subset (h he) hi
+lemma footprint_mono (h : S ⊆ T) : footprint S ⊆ footprint T :=
+  Finset.biUnion_subset_biUnion_of_subset_left Edge.supp h
 
 lemma disjoint_of_footprint (h : Disjoint (footprint S) (footprint T)) : Disjoint S T :=
   Finset.disjoint_left.mpr fun e he he' =>
@@ -117,15 +116,9 @@ lemma insert (hS : Batch S) (hd : Disjoint e.supp (footprint S)) : Batch (insert
 
 lemma disjoint_footprint (h : Batch (S ∪ T)) (hd : Disjoint S T) :
     Disjoint (footprint S) (footprint T) := by
-  refine Finset.disjoint_left.mpr fun i his hit => ?_
-  obtain ⟨e, he, hie⟩ := Finset.mem_biUnion.mp his
-  obtain ⟨f, hf, hif⟩ := Finset.mem_biUnion.mp hit
-  have hne : e ≠ f := by
-    rintro rfl
-    exact Finset.disjoint_left.mp hd he hf
-  have hef : Disjoint e.supp f.supp :=
-    h (Finset.mem_union_left T he) (Finset.mem_union_right S hf) hne
-  exact Finset.disjoint_left.mp hef hie hif
+  simp only [footprint, Finset.disjoint_biUnion_left, Finset.disjoint_biUnion_right]
+  exact fun f hf e he => h (Finset.mem_union_left T he) (Finset.mem_union_right S hf)
+    (Finset.disjoint_iff_ne.mp hd e he f hf)
 
 lemma fresh (h : Batch S) : Fresh ∅ S := ⟨h, by simp⟩
 
@@ -210,10 +203,8 @@ lemma image (h : FreshFamily s E) (u : Finset ι) : Fresh s (u.image E) := by
     apply Set.Pairwise.image
     intro i _ j _ hij
     exact h.pair hij
-  · refine Finset.disjoint_left.mpr fun i hi hi' => ?_
-    obtain ⟨e, he, hie⟩ := Finset.mem_biUnion.mp hi'
-    obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp he
-    exact Finset.disjoint_left.mp (h.disjoint j) hi hie
+  · rw [footprint, Finset.disjoint_biUnion_right, Finset.forall_mem_image]
+    exact fun j _ => h.disjoint j
 
 lemma sep (h : FreshFamily s E) {u v : Finset ι} (hd : Disjoint u v) :
     Disjoint (footprint (u.image E)) (footprint (v.image E)) := by

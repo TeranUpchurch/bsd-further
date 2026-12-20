@@ -1,7 +1,9 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Space
 public import Mathlib.Algebra.Algebra.Subalgebra.Basic
+import Mathlib.Algebra.Group.Pi.Units
 
 /-! # Raw and regular functions -/
 
@@ -70,13 +72,8 @@ def eval (x : X R) : X.Fn →ₐ[A] R where
 @[simp] lemma prod_apply {ι : Type*} (t : Finset ι) (s : ι → X.Fn) :
     (∏ i ∈ t, s i) x = ∏ i ∈ t, s i x := map_prod (eval x) s t
 
-lemma isUnit_iff : IsUnit f ↔ ∀ {R} (x : X R), IsUnit (f x) := by
-  constructor
-  · intro h R x; exact h.map (eval x)
-  · intro h
-    let g : X.Fn := fun _ x => ↑((h x).unit⁻¹)
-    have : f*g=1 := by ext R x; exact (h x).unit.val_inv
-    exact ⟨⟨f,g,this,(mul_comm _ _).trans this⟩,rfl⟩
+lemma isUnit_iff : IsUnit f ↔ ∀ {R} (x : X R), IsUnit (f x) :=
+  Pi.isUnit_iff.trans (forall_congr' fun _ => Pi.isUnit_iff)
 
 end Fn
 

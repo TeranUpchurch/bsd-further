@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Wind.Sector
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
@@ -51,10 +52,8 @@ theorem radius_nonneg (p : Mom ι) : 0 ≤ radius p := norm_nonneg _
 theorem radius_smul (a : ℝ) (p : Mom ι) : radius (a • p) = |a| * radius p :=
   (norm_smul a (WithLp.toLp 2 p : EuclideanSpace ℝ _)).trans (by rw [Real.norm_eq_abs]; rfl)
 
-theorem abs_le_radius (p : Mom ι) (i) : |p i| ≤ radius p := by
-  refine le_of_sq_le_sq ?_ (radius_nonneg p)
-  rw [radius_sq, sq_abs]
-  exact Finset.single_le_sum (f := fun j => (p j)^2) (fun _ _ => sq_nonneg _) (Finset.mem_univ _)
+theorem abs_le_radius (p : Mom ι) (i) : |p i| ≤ radius p :=
+  PiLp.norm_apply_le (WithLp.toLp 2 p : EuclideanSpace ℝ (Option ι)) i
 
 theorem one_le_radius_dir (x : Slope ι) : 1 ≤ radius (dir x) := by
   simpa using abs_le_radius (dir x) none

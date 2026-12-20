@@ -41,8 +41,7 @@ variable (v p) [Fintype ι]
 
 private lemma exact_depth {x : ι → K} (hx : x ≠ 0) :
     ∃ t k, Bound v p x t ∧ v (x k) = exp (p k - t) := by
-  obtain ⟨i, hi⟩ : ∃ i, x i ≠ 0 := by
-    by_contra! h; exact hx (funext h)
+  obtain ⟨i, hi⟩ : ∃ i, x i ≠ 0 := Function.ne_iff.mp hx
   obtain ⟨k, hk, h⟩ := exists_min_image (univ.filter fun j => x j ≠ 0)
     (fun j => p j - log (v (x j))) ⟨i, by simpa⟩
   refine ⟨p k - log (v (x k)), k, ?_, by rw [sub_sub_cancel, exp_log (v.pos (mem_filter.mp hk).2)]⟩
@@ -270,7 +269,7 @@ private lemma strict_energy (ne : p ≠ q)
     (sum_le_sum fun i _ => est t i).trans (next t)
   calc
     energy m < ∑ j, ∑ i, max (p i) (m j) := by
-      obtain ⟨i, hi⟩ : ∃ i, p i ≠ q i := by_contra fun h => ne (funext (not_exists_not.mp h))
+      obtain ⟨i, hi⟩ := Function.ne_iff.mp ne
       refine sum_lt_sum (fun j _ => weak _) ⟨i, mem_univ _, ?_⟩
       apply lt_of_lt_of_le _ (next _)
       refine sum_lt_sum (fun j _ => est _ _) ⟨i, mem_univ _, ?_⟩

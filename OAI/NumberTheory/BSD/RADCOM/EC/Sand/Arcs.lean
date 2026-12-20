@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.KB
 public import Mathlib.RingTheory.PowerSeries.Order
@@ -134,13 +135,8 @@ lemma add (h : High x r) (h' : High y r) : High (x+y) r :=
   fun _ hn => (min_le_iff.mp ((min_order_le_order_add x y).trans hn)).elim (h _) (h' _)
 
 lemma sum {ι : Type*} {x : ι → AR} {t : Finset ι} (h : ∀ i ∈ t, High (x i) r) :
-    High (∑ i ∈ t, x i) r := by
-  induction t using Finset.cons_induction with
-  | empty => rw [Finset.sum_empty]; exact zero
-  | cons i t hi ih =>
-    rw [Finset.sum_cons]
-    rw [Finset.forall_mem_cons] at h
-    exact h.1.add (ih h.2)
+    High (∑ i ∈ t, x i) r :=
+  Finset.sum_induction x (High · r) (fun _ _ => add) zero h
 
 lemma mul (h : High x r) (h' : High y s) : High (x*y) (r+s) := by
   intro n hn

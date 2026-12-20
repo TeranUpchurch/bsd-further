@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Algebra.BigOperators.Pi
 
@@ -60,10 +61,8 @@ lemma coboundary (gen : ∀ g, g ∈ Subgroup.zpowers σ)
     symm
     rw [← sub_eq_zero, ← map_sub]
     exact (QuotientAddGroup.eq_zero_iff _).mpr ⟨_, key⟩
-  have e : a = ∑ g, Pi.single g (a g) := by
-    funext x; rw [Finset.sum_apply, Fintype.sum_pi_single]
   have ta : ∑ g, a g = 0 := by rw [← shift_sum a 1, ha]; rfl
-  rw [e, map_sum]
+  rw [← Finset.univ_sum_single a, map_sum]
   simp_rw [fun g => c (a g) g]
   rw [← map_sum]
   convert map_zero q

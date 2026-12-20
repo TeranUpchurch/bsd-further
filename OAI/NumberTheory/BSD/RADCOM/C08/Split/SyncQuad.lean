@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Split.SyncAve
 public import Mathlib.Analysis.CStarAlgebra.Basic
@@ -256,9 +257,7 @@ theorem tendsto_iter (i j : ℕ) : Tendsto (fun n => iter g x n i j) atTop
       exact cauchySeq_tendsto_of_complete
         (cauchySeq_of_le_geometric _ _ (by norm_num) (h.moves hij.1 hij.2))
     · exact ⟨1,tendsto_iter_out hij⟩
-  obtain ⟨a,ha⟩ := hc
-  rw [fixed, ha.limUnder_eq]
-  exact ha
+  exact tendsto_nhds_limUnder hc
 
 theorem fixed_close (hi : g i) (hj : g j) :
     ‖fixed g x i j - x i j‖ ≤ 20*d := by

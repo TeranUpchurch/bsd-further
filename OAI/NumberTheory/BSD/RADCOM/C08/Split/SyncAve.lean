@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 
@@ -82,8 +83,7 @@ theorem tendsto_avg [FiniteDimensional ℝ E] {f : ℕ → E} {r : ℝ}
       rw [Metric.mem_closedBall, dist_zero_right]
       exact norm_blockAvg_le (fun i _ => h i))
   change Tendsto (blockAvg f) (hyperfilter ℕ) (𝓝 x) at hx
-  rw [avg, hx.limUnder_eq]
-  exact hx
+  exact tendsto_nhds_limUnder ⟨x, hx⟩
 
 def bit (b : Bool) : ℝ := if b then 1 else 0
 

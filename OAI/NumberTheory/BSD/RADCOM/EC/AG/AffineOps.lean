@@ -4,6 +4,7 @@ module
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Affine
 public import Mathlib.RingTheory.TensorProduct.Maps
 import Mathlib.Algebra.Algebra.Shrink
+import Mathlib.Algebra.Group.Pi.Units
 
 /-! # Operations on affine spaces -/
 
@@ -221,9 +222,7 @@ def invert (M : Submonoid X.Reg) : X.Sub where
     have e : evalReg (X.map g x) f = g (fun i => evalReg (x i) f) :=
       f.property ⟨g,x⟩
     rw [e]
-    apply IsUnit.map
-    exact ⟨⟨_,fun i => ↑((h i f hf).unit⁻¹), funext (fun i => Units.mul_inv (h i f hf).unit),
-      funext (fun i => Units.inv_mul (h i f hf).unit)⟩,rfl⟩
+    exact (Pi.isUnit_iff.mpr fun i => h i f hf).map g
 
 lemma invert_apply (M : Submonoid X.Reg) {S} (x : X S) :
     invert M x ↔ ∀ f ∈ M, IsUnit (evalReg x f) := Iff.rfl
@@ -238,8 +237,7 @@ lemma reg_unit_iff (f : X.Reg) :
     intro S t
     apply (u.map t.tgt).mul_left_cancel
     rw [← map_mul, e, map_one, f.property t, ← map_mul, e, map_one]
-  have eg : f * (⟨g,hg⟩ : X.Reg) = 1 := Subtype.ext e
-  exact ⟨⟨f, _, eg, (mul_comm _ _).trans eg⟩,rfl⟩
+  exact .of_mul_eq_one (⟨g,hg⟩ : X.Reg) (Subtype.ext e)
 
 private lemma invert_aux (h : X.IsAffine) (M : Submonoid X.Reg) :
     (invert M).space.IsAffine ∧

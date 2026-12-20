@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
@@ -122,9 +123,7 @@ def wrap : Profile where
     obtain ⟨a,h⟩ := eventually_atTop.1 p.tail
     filter_upwards [eventually_ge_atTop a] with x hx
     unfold shell
-    rw [show (fun u : 𝕜 ↦ p (x+‖u‖^2)) = (fun _ ↦ 0) by
-      exact funext fun u ↦ h _ (le_add_of_le_of_nonneg hx (sq_nonneg _))]
-    exact integral_zero _ _
+    exact integral_eq_zero_of_ae (.of_forall fun u ↦ h _ (le_add_of_le_of_nonneg hx (sq_nonneg _)))
 
 lemma wrap_apply (x : ℝ) : p.wrap 𝕜 x = shell 𝕜 p x := rfl
 

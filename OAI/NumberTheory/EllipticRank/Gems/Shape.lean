@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Basic.Finite.Sum
@@ -165,11 +166,9 @@ theorem vol_nonneg (α : Shape g) : 0 ≤ α.vol := finsum_nonneg fun _ => g.mas
 variable {α β : Shape g}
 
 theorem vol_eq (e : α.slot ≃ β.slot) (h : ∀ s, β.cell (e s) = α.cell s) :
-    α.vol = β.vol := by
-  let := Fintype.ofFinite α.slot
-  let := Fintype.ofFinite β.slot
-  simp only [vol, finsum_eq_sum_of_fintype]
-  exact Fintype.sum_equiv e _ _ fun s => congrArg g.mass (h s).symm
+    α.vol = β.vol :=
+  (finsum_congr fun s => congrArg g.mass (h s).symm).trans
+    (finsum_comp_equiv e (f := fun s => g.mass (β.cell s)))
 
 /-- Relabeling slots gives a signal isomorphism. -/
 def iso (e : α.slot ≃ β.slot) (h : ∀ s, β.cell (e s) = α.cell s) : α.Iso β where

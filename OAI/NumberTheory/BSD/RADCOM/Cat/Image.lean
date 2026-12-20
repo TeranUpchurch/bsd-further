@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Arr
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Cut
@@ -16,10 +17,7 @@ open Cut
 theorem map_comp (g f : C.Arr) (U : C.Cut) :
     (g ⊚ f).map U = g.map (f.map U) := by
   ext y
-  simp only [mem_map,comp_apply]
-  constructor
-  · rintro ⟨x,hx,rfl⟩; exact ⟨_,⟨x,hx,rfl⟩,rfl⟩
-  · rintro ⟨_,⟨x,hx,rfl⟩,rfl⟩; exact ⟨x,hx,rfl⟩
+  simp [mem_map]
 
 theorem comap_comp (mid : f.tgt = g.src) (U : C.Cut) :
     (g ⊚ f).comap U = f.comap (g.comap U) := by

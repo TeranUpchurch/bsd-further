@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Basic
 public import Mathlib.Order.ModularLattice
@@ -22,13 +23,8 @@ instance : IsModularLattice C.Cut where
     simpa using W.sub_mem hxW (h hy)
 
 theorem sum_mem {ι : Type*} (U : C.Cut) {s : Finset ι} {a : ι → C.El}
-    (h : ∀ i ∈ s, a i ∈ U) : ∑ i ∈ s, a i ∈ U := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => rw [Finset.sum_empty]; exact U.zero_mem
-  | @insert i s hn ih =>
-    rw [Finset.sum_insert hn]
-    exact U.add_mem (h i (Finset.mem_insert_self ..)) (ih fun j hj => h j (Finset.mem_insert_of_mem hj))
+    (h : ∀ i ∈ s, a i ∈ U) : ∑ i ∈ s, a i ∈ U :=
+  Finset.sum_induction a (· ∈ U) (fun _ _ => U.add_mem) U.zero_mem h
 
 theorem sup_inf_full_distrib (U V : C.Cut) (X : C.Ob) :
     (U ⊔ V) ⊓ X.full = (U ⊓ X.full) ⊔ (V ⊓ X.full) := by

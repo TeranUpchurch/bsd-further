@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Algebra.QuadraticAlgebra.Basic
@@ -25,11 +26,9 @@ lemma hasse' : 1 ≤ 4*(b.q : ℝ)-b.tr^2 := by
   exact_mod_cast b.hasse
 
 lemma q_pos : 0 < b.q := by
-  by_contra! e
   have := b.hasse
-  rw [Nat.eq_zero_of_le_zero e] at this
-  norm_num at this
-  linarith [sq_nonneg b.tr]
+  have := sq_nonneg b.tr
+  omega
 
 lemma root_root :
     b.root*b.root = -(b.q : ℤ) • (1:ℂ) + b.tr • b.root := by

@@ -32,11 +32,7 @@ variable [Fintype ι] [Fintype κ] {e : κ ↪ ι} {f : κ → A}
 lemma ten_univ_pull (e : κ ↪ ι) (hs : Function.Surjective e)
     (h : Pairwise (Commute on g)) (he : ∀ k, g (e k) = f k) :
     univ.ten g = univ.ten f := by
-  have hu : univ.map e = univ :=
-    eq_univ_of_forall (fun i => mem_map.mpr <| by
-      obtain ⟨k, rfl⟩ := hs i
-      exact ⟨k, mem_univ _, rfl⟩)
-  rw [← hu]
+  rw [← map_univ_of_surjective hs]
   exact ten_map_embedding e univ h (fun k _ => he k)
 
 lemma ten_univ_emb (e : κ ↪ ι) (h : Pairwise (Commute on g))
@@ -44,14 +40,10 @@ lemma ten_univ_emb (e : κ ↪ ι) (h : Pairwise (Commute on g))
     univ.ten g = univ.ten f * (univ.filter (· ∉ Set.range e)).ten g := by
   let rest := univ.filter (· ∉ Set.range e)
   have hd : Disjoint (univ.map e) rest := by
-    rw [disjoint_left]
-    intro i hi hir
-    obtain ⟨k,-,heq⟩ := mem_map.mp hi
-    exact (mem_filter.mp hir).2 ⟨k,heq⟩
+    simp [rest, disjoint_left]
   have hu : univ = univ.map e ∪ rest := by
     ext i
-    simp only [rest, mem_union, mem_map, mem_filter, mem_univ, true_and, true_iff]
-    exact em (i ∈ Set.range e)
+    simp [rest]
   refine (ten_congr hu (fun _ _ => rfl)).trans ?_
   rw [ten_union hd (fun _ _ _ _ hd => h hd), ten_map_embedding _ _ h (fun k _ => he k)]
 

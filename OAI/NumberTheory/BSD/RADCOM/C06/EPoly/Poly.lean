@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Analysis.Normed.Module.Basic
@@ -148,22 +149,12 @@ theorem pow (hf : IsPoly f) (n : ℕ) : IsPoly (fun x => f x ^ n) := by
   exact ⟨p ^ n, funext fun _ => Poly.pow_apply ..⟩
 
 theorem sum {ι : Type*} {s : Finset ι} {f : ι → X → ℝ} (h : ∀ i ∈ s, IsPoly (f i)) :
-    IsPoly (fun x => ∑ i ∈ s, f i x) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using (const (X := X) 0)
-  | @insert i s hi ih =>
-    simp only [Finset.sum_insert hi]
-    exact (h i (by simp)).add (ih fun j hj => h j (Finset.mem_insert_of_mem hj))
+    IsPoly (fun x => ∑ i ∈ s, f i x) :=
+  (Finset.sum_induction f IsPoly (fun _ _ => add) (const 0) h).congr (Finset.sum_apply · s f)
 
 theorem prod {ι : Type*} {s : Finset ι} {f : ι → X → ℝ} (h : ∀ i ∈ s, IsPoly (f i)) :
-    IsPoly (fun x => ∏ i ∈ s, f i x) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using (const (X := X) 1)
-  | @insert i s hi ih =>
-    simp only [Finset.prod_insert hi]
-    exact (h i (by simp)).mul (ih fun j hj => h j (Finset.mem_insert_of_mem hj))
+    IsPoly (fun x => ∏ i ∈ s, f i x) :=
+  (Finset.prod_induction f IsPoly (fun _ _ => mul) (const 1) h).congr (Finset.prod_apply · s f)
 
 theorem continuous (hf : IsPoly f) : Continuous f := by
   obtain ⟨p, rfl⟩ := hf

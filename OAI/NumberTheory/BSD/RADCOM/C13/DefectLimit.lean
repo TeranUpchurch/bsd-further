@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 import Mathlib.Topology.Algebra.Group.ContinuousDiv
 public import OAI.NumberTheory.BSD.RADCOM.C13.Sparse
@@ -187,12 +188,15 @@ private theorem u_top :
 
 include w
 
-private theorem eventually (hb : b ∈ D) (σ : ℚ) :
-    ∀ᶠ t in l, b - (σ*t^2) • p ∈ D := by
+private theorem eventually_near (hb : b ∈ D) : ∀ᶠ u in 𝓝 (0:ℚ), b - u • p ∈ D := by
   obtain ⟨s,sp,hb'⟩ := w.down hb
-  filter_upwards [(sh0 σ).eventually (gt_mem_nhds (neg_pos.mpr sp))] with t ht
-  have hb'' := w.up.mem hb' (show s ≤ -(σ*t^2) from le_neg.mpr ht.le)
+  filter_upwards [gt_mem_nhds (neg_pos.mpr sp)] with u hu
+  have hb'' := w.up.mem hb' (show s ≤ -u from le_neg.mpr hu.le)
   rwa [neg_smul, ← sub_eq_add_neg] at hb''
+
+private theorem eventually (hb : b ∈ D) (σ : ℚ) :
+    ∀ᶠ t in l, b - (σ*t^2) • p ∈ D :=
+  (sh0 σ).eventually (w.eventually_near hb)
 
 private theorem tendsto_centered (hb : b ∈ D) {σ θ : ℚ} (hs : 0 ≤ σ) (ht : 0 ≤ θ) :
     Tendsto (fun t : ℚ =>
@@ -224,10 +228,7 @@ private theorem leftDiff_add {δ : ℝ} (hδ : LeftDiff m.d p v b δ)
     (hb : b ∈ D) {x : A} (hx : x ∈ L) :
     LeftDiff m.d p v (b+x) δ := by
   refine hδ.congr' ?_
-  obtain ⟨s,sp,hb'⟩ := w.down hb
-  filter_upwards [id0.eventually (gt_mem_nhds (neg_pos.mpr sp))] with t ht
-  have hb'' := w.up.mem hb' (show s ≤ -t from le_neg.mpr ht.le)
-  rw [neg_smul, ← sub_eq_add_neg] at hb''
+  filter_upwards [id0.eventually (w.eventually_near hb)] with t hb''
   rw [w.inc hb hx, show b+x-t•p = b-t•p+x by abel, w.inc hb'' hx]
 
 omit w
@@ -363,9 +364,8 @@ theorem q_eq_unit {X : A} (hx : X ∈ L) (mix : MixedStep D p v X m)
     q m.d b X X = diff m.d (b+p) v - diff m.d b v := by
   refine w.q_eq ?_ hb hx mix
   refine tendsto_const_nhds.congr' ?_
-  obtain ⟨s,sp,hb'⟩ := w.down hb
-  filter_upwards [lt0,id0.eventually (gt_mem_nhds (neg_pos.mpr sp))] with t tp ht
-  have h := ha.secant w.up hb (w.up.mem hb' (show s ≤ -t from le_neg.mpr ht.le))
+  filter_upwards [lt0,id0.eventually (w.eventually_near hb)] with t tp ht
+  have h := ha.secant w.up hb (show b + -t • p ∈ D by rwa [neg_smul, ← sub_eq_add_neg])
   rw [neg_smul, ← sub_eq_add_neg, Rat.cast_neg] at h
   apply (eq_div_iff (by exact_mod_cast tp.ne')).mpr
   unfold diff at *

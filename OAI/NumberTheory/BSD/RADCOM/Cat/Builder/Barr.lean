@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.Seed
 import OAI.NumberTheory.BSD.RADCOM.Cat.Builder.SeedBasic
@@ -268,13 +269,8 @@ def pointCut (u : Cut A) : AddSubgroup (s.point A) := (s.secCut u).map (s.proj A
 
 theorem pointCut_proj (u : Cut A) (x : s.sec A) :
     s.proj A x ∈ s.pointCut u ↔ x ∈ s.secCut u := by
-  constructor
-  · rintro ⟨y,hy,h⟩
-    have diff : y - x ∈ s.secCut ⊥ := by
-      apply (QuotientAddGroup.eq_zero_iff _).mp
-      exact (_root_.map_sub (s.proj A) y x).trans (sub_eq_zero.mpr h)
-    simpa using (s.secCut u).sub_mem hy (s.secCut_mono bot_le diff)
-  · exact fun h => ⟨x,h,rfl⟩
+  rw [pointCut, ← AddSubgroup.mem_comap, AddSubgroup.comap_map_eq, QuotientAddGroup.ker_mk',
+    sup_eq_left.mpr (s.secCut_mono bot_le)]
 
 theorem surj_proj (A) : Function.Surjective (s.proj A) := QuotientAddGroup.mk'_surjective _
 
@@ -288,9 +284,7 @@ theorem pointCut_map (pb : s.WeakPB) (f : Hom A B) (u : Cut A) :
     obtain ⟨x,hx,hd⟩ := s.lifts pb f u y h
     refine ⟨s.proj A x,(s.pointCut_proj _ _).mpr hx,?_⟩
     rw [s.pointAct_proj]
-    symm
-    rw [← sub_eq_zero, ← _root_.map_sub]
-    exact (QuotientAddGroup.eq_zero_iff _).mpr hd
+    exact (QuotientAddGroup.eq_iff_sub_mem.mpr hd).symm
   · rintro ⟨a,ha,h⟩
     rw [← h]
     obtain ⟨x,rfl⟩ := s.surj_proj A a
@@ -343,11 +337,7 @@ def realize (pb : s.WeakPB) : Model s where
     obtain ⟨x,rfl⟩ := s.surj_proj _ a
     rw [pointCut_proj, secCut_mem]
     exact Eventually.of_forall (fun _ => le_top)
-  sub_bot A := by
-    apply bot_unique
-    rintro _ ⟨x,hx,rfl⟩
-    rw [AddSubgroup.mem_bot]
-    exact (QuotientAddGroup.eq_zero_iff _).mpr hx
+  sub_bot A := (AddSubgroup.map_eq_bot_iff _).mpr (QuotientAddGroup.ker_mk' _).ge
   sub_inf u v := by
     ext a
     obtain ⟨x,rfl⟩ := s.surj_proj _ a

@@ -1,6 +1,8 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.EC.AG.Fn
+import Mathlib.Algebra.Group.Pi.Units
 
 /-!
 # Lines
@@ -141,7 +143,7 @@ lemma prod_mem {ι : Type*} (S : Finset ι) (L : ι → Line X) {s : ι → X.Fn
 lemma inv_mem_of_mul (hs : s ∈ L.sects) (e : s * p = 1) :
     p ∈ (-L).sects := by
   intro _ t
-  have u : IsUnit s := ⟨⟨s,p,e,(mul_comm _ _).trans e⟩,rfl⟩
+  have u : IsUnit s := .of_mul_eq_one p e
   apply (u.map t.tgt).mul_left_cancel
   rw [← map_mul, e, map_one, hs t, mul_mul_mul_comm, neg_act, Units.mul_inv,
       one_mul, ← map_mul, e, map_one]
@@ -242,9 +244,7 @@ def D (hs : s ∈ L.sects) : X.Sub where
   mem x := IsUnit (s x)
   map_mem g x h := by
     rw [mem_sects_grid.mp hs g x]
-    refine (Units.isUnit _).mul (IsUnit.map g ?_)
-    exact ⟨⟨_, fun i => ↑((h i).unit⁻¹),
-      funext (fun i => Units.mul_inv (h i).unit), funext (fun i => Units.inv_mul (h i).unit)⟩, rfl⟩
+    exact (Units.isUnit _).mul ((Pi.isUnit_iff.mpr h).map g)
 
 /-- Zero locus. -/
 def V (hs : s ∈ L.sects) : X.Sub where

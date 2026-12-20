@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.HeckeWeil.M.Gauss.Centered
 
@@ -167,10 +168,8 @@ lemma symm : S.c X Y = S.c Y X := covariance_comm X Y
 
 @[simp] lemma c_sum_left {α : Type*} (A : Finset α) (f : α → RV ι) :
     S.c (∑ i ∈ A, f i) Z = ∑ i ∈ A, S.c (f i) Z := by
-  classical
-  induction A using Finset.induction with
-  | empty => simp
-  | @insert i A hi ih => simp [hi, ih]
+  rw [c, show ⇑(∑ i ∈ A, f i) = fun ω => ∑ i ∈ A, f i ω from funext fun ω => by simp]
+  exact covariance_fun_sum_left' (fun i _ => S.L2 (f i)) (S.L2 Z)
 
 @[simp] lemma c_zero_right : S.c Z 0 = 0 :=
   covariance_zero_right
@@ -189,10 +188,8 @@ lemma symm : S.c X Y = S.c Y X := covariance_comm X Y
 
 @[simp] lemma c_sum_right {α : Type*} (A : Finset α) (f : α → RV ι) :
     S.c Z (∑ i ∈ A, f i) = ∑ i ∈ A, S.c Z (f i) := by
-  classical
-  induction A using Finset.induction with
-  | empty => simp
-  | @insert i A hi ih => simp [hi, ih]
+  rw [c, show ⇑(∑ i ∈ A, f i) = fun ω => ∑ i ∈ A, f i ω from funext fun ω => by simp]
+  exact covariance_fun_sum_right' (fun i _ => S.L2 (f i)) (S.L2 Z)
 
 lemma variance_eq : Var[X; S.P] = S.c X X :=
   (covariance_self X.measurable.aemeasurable).symm

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 import Mathlib.Topology.ContinuousMap.SecondCountableSpace
@@ -86,10 +87,8 @@ private theorem eq_of_test (p q : ProbabilityMeasure X) (h : ∀ n, eval n p = e
     p = q := by
   have eq := (denseRange_denseSeq C(X, ℝ)).equalizer (continuous_test p) (continuous_test q)
     (funext h)
-  have hlim : Tendsto (fun _ : Unit => p) (pure ()) (𝓝 q) := by
-    refine ProbabilityMeasure.tendsto_iff_forall_integral_tendsto.2 fun f => ?_
-    exact (congrArg (@nhds ℝ _) (congrFun eq f.toContinuousMap)) ▸ tendsto_const_nhds
-  exact tendsto_nhds_unique tendsto_const_nhds hlim
+  exact ProbabilityMeasure.toMeasure_injective
+    (ext_of_forall_integral_eq_of_IsFiniteMeasure fun f => congrFun eq f.toContinuousMap)
 
 variable [Nonempty X]
 

@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.ST.Z
@@ -217,6 +218,9 @@ variable (f : Wave → M)
 
 end
 
+private lemma fold_nonneg {f : Wave → ℝ} (hf : ∀ w, 0 ≤ f w) (p : Packet) : 0 ≤ fold f p :=
+  Multiset.sum_nonneg (Multiset.forall_mem_map_iff.mpr fun w _ => hf w)
+
 instance : Star Packet where
   star := fold fun w => (star w).packet
 
@@ -285,11 +289,7 @@ def comass : Packet → ℝ := fold (Wave.comass)
     (∑ i ∈ s, f i).b = ∑ i ∈ s, (f i).b :=
   map_sum (show Packet →+ ℝ from ⟨⟨b, b_zero⟩, b_add⟩) f s
 
-lemma b_nonneg (p : Packet) : 0 ≤ p.b := by
-  induction p with
-  | zero => simp
-  | wave w => simpa using w.b_nonneg
-  | add _ _ ih jh => rw [b_add]; exact add_nonneg ih jh
+lemma b_nonneg (p : Packet) : 0 ≤ p.b := fold_nonneg Wave.b_nonneg p
 
 @[simp] lemma b_star (p : Packet) : (star p).b = p.b := by
   induction p <;> simp [*]
@@ -298,11 +298,7 @@ lemma b_nonneg (p : Packet) : 0 ≤ p.b := by
     (∑ i ∈ s, f i).δ = ∑ i ∈ s, (f i).δ :=
   map_sum (show Packet →+ ℝ from ⟨⟨δ, δ_zero⟩, δ_add⟩) f s
 
-lemma δ_nonneg (p : Packet) : 0 ≤ p.δ := by
-  induction p with
-  | zero => simp
-  | wave w => simpa using w.δ_nonneg
-  | add _ _ ih jh => rw [δ_add]; exact add_nonneg ih jh
+lemma δ_nonneg (p : Packet) : 0 ≤ p.δ := fold_nonneg Wave.δ_nonneg p
 
 @[simp] lemma δ_star (p : Packet) : (star p).δ = p.δ := by
   induction p <;> simp [*]
@@ -311,11 +307,7 @@ lemma δ_nonneg (p : Packet) : 0 ≤ p.δ := by
     (∑ i ∈ s, f i).mass = ∑ i ∈ s, (f i).mass :=
   map_sum (show Packet →+ ℝ from ⟨⟨mass, mass_zero⟩, mass_add⟩) f s
 
-lemma mass_nonneg (p : Packet) : 0 ≤ p.mass := by
-  induction p with
-  | zero => simp
-  | wave w => simpa using w.mass_nonneg
-  | add _ _ ih jh => rw [mass_add]; exact add_nonneg ih jh
+lemma mass_nonneg (p : Packet) : 0 ≤ p.mass := fold_nonneg Wave.mass_nonneg p
 
 @[simp] lemma mass_star (p : Packet) : (star p).mass = p.comass := by
   induction p <;> simp [*]
@@ -324,11 +316,7 @@ lemma mass_nonneg (p : Packet) : 0 ≤ p.mass := by
     (∑ i ∈ s, f i).comass = ∑ i ∈ s, (f i).comass :=
   map_sum (show Packet →+ ℝ from ⟨⟨comass, comass_zero⟩, comass_add⟩) f s
 
-lemma comass_nonneg (p : Packet) : 0 ≤ p.comass := by
-  induction p with
-  | zero => simp
-  | wave w => simpa using w.comass_nonneg
-  | add _ _ ih jh => rw [comass_add]; exact add_nonneg ih jh
+lemma comass_nonneg (p : Packet) : 0 ≤ p.comass := fold_nonneg Wave.comass_nonneg p
 
 @[simp] lemma comass_star (p : Packet) : (star p).comass = p.mass := by
   induction p <;> simp [*]

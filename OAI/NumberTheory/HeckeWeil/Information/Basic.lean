@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Tactic.IrreducibleDef
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -75,11 +76,8 @@ lemma info_nonneg (f : A → α) : 0 ≤ info f := by
     (log_nonpos (mass_nonneg _ _) (mass_le_one _ _))) (Nat.cast_nonneg _)
 
 lemma prob_mono {p q : A → Prop} (h : ∀ a, p a → q a) : prob p ≤ prob q := by
-  let := Fintype.ofFinite A
-  rw [prob_eq_expect, prob_eq_expect]
-  refine Finset.expect_le_expect fun a _ => ?_
-  by_cases ha : p a
-  · simp [ha, h a ha]
-  · rw [ite_eq_right ha]; split <;> norm_num
+  rw [prob_def, prob_def]
+  gcongr
+  exact Finite.card_le_of_embedding (Subtype.impEmbedding p q h)
 
 end OAI.NumberTheory.HeckeWeil.Information

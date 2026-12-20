@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
@@ -40,12 +41,10 @@ omit [NumberField K] in
 lemma deg : v.1.deg = 1 := v.property
 
 omit [NumberField K] in
-lemma e : v.1.e = 1 :=
-  Nat.eq_one_of_dvd_one (by rw [← v.deg]; unfold FinPlace.deg; exact dvd_mul_right _ _)
+lemma e : v.1.e = 1 := eq_one_of_mul_right v.deg
 
 omit [NumberField K] in
-lemma f : v.1.f = 1 :=
-  Nat.eq_one_of_dvd_one (by rw [← v.deg]; unfold FinPlace.deg; exact dvd_mul_left _ _)
+lemma f : v.1.f = 1 := eq_one_of_mul_left v.deg
 
 lemma absNorm : v.1.asIdeal.absNorm = v.1.resPrime.val := by
   rw [v.1.absNorm_eq, v.f, pow_one]

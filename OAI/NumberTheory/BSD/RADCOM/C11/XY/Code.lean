@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Algebra.Algebra.Basic
@@ -99,13 +100,8 @@ lemma sub (c : Code d U) {f g} (hf : f ∈ U) (hg : g ∈ U) : f - g ∈ U :=
   sub_eq_add_neg f g ▸ c.add hf (c.neg hg)
 
 lemma sum {ι : Type*} (c : Code d U) (D : Finset ι) {f : ι → T → R}
-    (hf : ∀ i ∈ D, f i ∈ U) : ∑ i ∈ D, f i ∈ U := by
-  induction D using Finset.induction_on with
-  | empty => simpa using c.zero
-  | @insert i D h ih =>
-    rw [sum_insert h]
-    exact c.add (hf _ (mem_insert_self ..))
-      (ih fun j hj => hf _ (mem_insert_of_mem hj))
+    (hf : ∀ i ∈ D, f i ∈ U) : ∑ i ∈ D, f i ∈ U :=
+  sum_induction f (· ∈ U) (fun _ _ => c.add) c.zero hf
 
 lemma coeff_spec (c : Code d U) {D : Finset T} (hd : D.card = d) (s : T) :
     coeff U D s ∈ U ∧ ∀ t ∈ D, coeff U D s t = if t = s then 1 else 0 :=

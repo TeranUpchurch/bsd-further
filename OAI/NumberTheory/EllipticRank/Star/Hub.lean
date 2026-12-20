@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Scene.Ballast
@@ -72,12 +73,8 @@ theorem dist_zero (x : Hub ρ) : dist x 0 = x.radius := by
   simp [dist_eq, abs_of_nonneg x.radius_nonneg]
 
 theorem dist_swap (x y : Hub ρ) : dist x y = dist y x := by
-  rw [dist_eq, dist_eq]
-  split_ifs with h h' h'
-  · exact abs_sub_comm _ _
-  · exact (h' h.symm).elim
-  · exact (h h'.symm).elim
-  · exact add_comm _ _
+  rw [dist_eq, dist_eq, abs_sub_comm x.radius, add_comm x.radius]
+  exact if_congr eq_comm rfl rfl
 
 theorem abs_le_dist (x y : Hub ρ) : |x.radius - y.radius| ≤ dist x y := by
   rw [dist_eq]; split

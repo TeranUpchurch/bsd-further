@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import OAI.NumberTheory.RankCircuits.Glaze.Guard
@@ -25,10 +26,9 @@ lemma trim_int (d : ℕ) (M : Matrix I I ℤ) : trim d (pushZ M) = d • M := by
 lemma trim_zero {d : ℕ} (h : ∀ i j, d * ‖A i j‖ < 1 / (2 : ℝ)) : trim d A = 0 := by
   ext i j
   rw [Matrix.zero_apply]
-  apply round_eq_iff.mpr
   have g : |(d:ℝ) * A i j| < 1 / 2 := by
     rw [abs_mul, Nat.abs_cast]; exact h i j
-  constructor <;> push_cast <;> linarith [abs_lt.mp g]
+  exact round_eq_zero_iff.mpr (Set.Ioo_subset_Ico_self (abs_lt.mp g))
 
 namespace Guard
 variable [Finite I]

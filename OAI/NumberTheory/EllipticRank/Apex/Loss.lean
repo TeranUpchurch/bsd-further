@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Register
 public import OAI.NumberTheory.ExtendedRiemannHypothesis.Pressure.Tag.Valuation
@@ -32,11 +33,6 @@ private lemma charge_prod {I : Type} (u : Finset I) (f : I → ℕ) (hf : ∀ i,
   | cons i u _ ih =>
     rw [prod_cons, charge_mul _ _ (hf i) (prod_pos (fun _ _ => hf _)), ih, sum_cons]
 
-private lemma small_mul {ε : ℝ} (hε : 0 < ε) (C : ℝ) : ∃ δ : ℝ, 0 < δ ∧ C * δ ≤ ε :=
-  ⟨ε / (|C|+1), by positivity,
-    (mul_le_mul_of_nonneg_right ((le_abs_self C).trans (le_add_of_nonneg_right zero_le_one))
-        (by positivity)).trans_eq (mul_div_cancel₀ _ (by positivity))⟩
-
 include hv hk
 
 omit [CharZero K] in
@@ -49,7 +45,7 @@ private lemma slope {ε : ℝ} (hε : 0 < ε) :
     let C := charge v k p
     have c : 0 ≤ C := mul_nonneg_of_nonpos_of_nonpos (neg_nonpos.mpr hk)
       (log_nonpos (v.nonneg _) low.le)
-    obtain ⟨δ, pos, le⟩ := small_mul hε C
+    obtain ⟨δ, pos, lt⟩ := exists_pos_mul_lt hε C
     refine ⟨C / (p-1), C * (2/δ), fun n => ?_⟩
     rw [show C / (p-1) * n - charge v k n.factorial = C * defect p n by
       unfold defect C charge
@@ -95,7 +91,7 @@ lemma eventually_loss {σ : Type} [Fintype σ] (M : σ → ℝ)
       ∀ {I : Type} [Fintype I] {D : σ → ℕ},
       (∀ s, (D s : ℝ) ≤ M s * t * Fintype.card I) →
       ∀ m : Reg I D, exp (-(ε * Fintype.card I)) ≤ w m.mult := by
-  obtain ⟨δ, pos, le⟩ := small_mul (half_pos hε) (∑ s, M s)
+  obtain ⟨δ, pos, lt⟩ := exists_pos_mul_lt (half_pos hε) (∑ s, M s)
   obtain ⟨B, h⟩ := parts_loss v hv k hk pos
   filter_upwards [eventually_gt_atTop 0,
     eventually_ge_atTop ((Fintype.card σ * B) / (ε/2))] with t tp ht
@@ -109,7 +105,7 @@ lemma eventually_loss {σ : Type} [Fintype σ] (M : σ → ℝ)
   rw [sum_add_distrib, sum_const, card_univ, nsmul_eq_mul,
     ← mul_sum, ← sum_mul, ← sum_mul]
   have n := Nat.cast_nonneg (α := ℝ) (Fintype.card I)
-  linarith only [mul_le_mul_of_nonneg_right le (mul_nonneg tp.le n),
+  linarith only [mul_le_mul_of_nonneg_right lt.le (mul_nonneg tp.le n),
     mul_le_mul_of_nonneg_right ((div_le_iff₀ (half_pos hε)).mp ht) n]
 
 end Reg

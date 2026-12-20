@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
@@ -43,10 +44,8 @@ theorem le_of_mult_eps {x y : ℝ} (C : ℝ)
     (h : ∀ ε : ℝ, 0 < ε → x ≤ y + C * ε) : x ≤ y := by
   rcases le_or_gt C 0 with hC | hC
   · exact (h 1 one_pos).trans (by linarith)
-  by_contra! hn
-  have hh := h (((x - y) / 2) / C) (div_pos (by linarith) hC)
-  rw [mul_div_cancel₀ _ hC.ne'] at hh
-  linarith
+  refine le_of_forall_pos_le_add fun ε hε => ?_
+  simpa only [mul_div_cancel₀ _ hC.ne'] using h (ε / C) (div_pos hε hC)
 
 theorem end_le_start {g : ℝ → ℝ} (hab : a ≤ b) (R : ℝ) (hR : 0 ≤ R)
     (h : ∀ x y, a ≤ x → x ≤ y → y ≤ b → g y - g x ≤ R * (y - x)^2) :

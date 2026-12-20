@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.Flow.Raw
@@ -282,8 +283,8 @@ theorem ent_pair_le (f : c.Ω → A) (g : c.Ω → B) :
   exact (c.le_reveals (d := 0) (fun _ ↦ le_rfl) (by simp)).trans Test.snd_le
 
 omit [Laws F] in
-theorem zero_prod : (0 : (c.prod c').I → ℝ) = Sum.elim (0 : c.I → ℝ) (0 : c'.I → ℝ) := by
-  funext i; cases i <;> rfl
+theorem zero_prod : (0 : (c.prod c').I → ℝ) = Sum.elim (0 : c.I → ℝ) (0 : c'.I → ℝ) :=
+  Sum.elim_zero_zero.symm
 
 theorem ent_prod_fst (f : c.Ω → A) :
     (c.prod c').ent (fun p ↦ f p.1) = c.ent f := by

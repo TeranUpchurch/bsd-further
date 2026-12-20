@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.C08.Approx.Ring
 import Mathlib.Tactic.Linarith
@@ -132,13 +133,8 @@ theorem map_mono (f : R) : Monotone (map f) := by
   exact mem_map_of_mem _ (h ha)
 
 @[simp] theorem map_im (f g : R) : map f (im g) = im (f * g) := by
-  apply le_antisymm
-  · intro x hx
-    obtain ⟨a, ha, rfl⟩ := mem_map.mp hx
-    obtain ⟨b, rfl⟩ := mem_im.mp ha
-    rw [← mul_assoc]
-    exact mul_mem_im _ _
-  · exact im_le.mpr (mem_map_of_mem f (mem_im_self _))
+  ext x
+  simp [mem_map, mem_im, mul_assoc]
 
 /-- Convenient predicate: `p` acts as identity on `U`. -/
 def Fixed (U : Cut R) (p : R) : Prop := ∀ ⦃x⦄, x ∈ U → p * x = x

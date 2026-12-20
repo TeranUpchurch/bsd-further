@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
@@ -58,19 +59,15 @@ instance : CompactSpace (V ≃ₗᵢ[ℝ] V) where
 theorem continuous_graph {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     [CompactSpace Y] {f : X → Y} (h : IsClosed {p : X × Y | p.2 = f p.1}) :
     Continuous f := by
-  rw [continuous_iff_isClosed]
-  intro s hs
-  have k := isClosedMap_fst_of_compactSpace _ (h.inter (hs.preimage continuous_snd))
-  convert k using 1
-  ext x
-  simp
+  refine continuous_of_isClosed_graph ?_
+  convert h using 1
+  ext ⟨x, y⟩
+  exact eq_comm
 
 theorem continuous_iff {X : Type*} [TopologicalSpace X] {f : X → V ≃ₗᵢ[ℝ] V} :
     Continuous f ↔ ∀ x : V, Continuous fun z => f z x := by
   refine ⟨fun h x => h.eval continuous_const, fun h => continuous_graph ?_⟩
-  have e (a b : V ≃ₗᵢ[ℝ] V) : a = b ↔ ∀ x, a x = b x :=
-    ⟨by rintro rfl; exact fun _ => rfl, LinearIsometryEquiv.ext⟩
-  simp only [e, ofPred_forall]
+  simp only [LinearIsometryEquiv.ext_iff, ofPred_forall]
   exact isClosed_iInter fun x =>
     isClosed_eq (continuous_snd.eval continuous_const) ((h x).comp continuous_fst)
 

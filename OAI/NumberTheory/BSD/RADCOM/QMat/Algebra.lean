@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.BSD.RADCOM.QMat.Defs
 
@@ -279,9 +280,8 @@ theorem tr_fintype [Fintype ι] (A : QMat ι ι) :
   simp [tr_fintype]
 
 theorem re_sum {α : Type*} (s : Finset α) (f : α → ℍ) :
-    (∑ i ∈ s, f i).re = ∑ i ∈ s, (f i).re := by
-  classical
-  induction s using Finset.induction_on <;> simp_all
+    (∑ i ∈ s, f i).re = ∑ i ∈ s, (f i).re :=
+  map_sum (QuaternionAlgebra.reₗ _ _ _) f s
 
 theorem re_mul_comm (p q : ℍ) : (p * q).re = (q * p).re := by
   simp [mul_comm]

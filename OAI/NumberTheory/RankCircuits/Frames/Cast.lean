@@ -33,10 +33,8 @@ def zv (x : n → ℤ) : n → ℝ := fun i => (x i : ℝ)
 @[simp] theorem zv_nsmul (a : ℕ) (x : n → ℤ) :
     zv (a • x) = (a : ℝ) • zv x := by ext; simp
 
-theorem zv_injective : Function.Injective (zv (n := n)) := by
-  intro x y h
-  ext i
-  simpa using congrFun h i
+theorem zv_injective : Function.Injective (zv (n := n)) :=
+  Int.cast_injective.comp_left
 
 @[simp] theorem zv_eq_zero (x : n → ℤ) : zv x = 0 ↔ x = 0 :=
   by rw [← zv_zero, zv_injective.eq_iff]

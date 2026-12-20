@@ -252,15 +252,10 @@ end KernelPart
 theorem kerSet_preimage {y : H → L} (f : G → H)
     (he : ∀ j, kerSet hi x (f ⁻¹' {j}) = y j) (s) :
     kerSet hi x (f ⁻¹' s) = kerSet hi y s := by
-  apply le_antisymm
-  · apply le_kerSet (kerSet_le_hi ..)
-    intro j hj
-    rw [← he]
-    exact kerSet_anti _ _ (preimage_mono <| singleton_subset_iff.mpr hj)
-  · apply le_kerSet (kerSet_le_hi ..)
-    intro i hi'
-    exact ((kerSet_le hi y (mem_preimage.mp hi')).trans (he (f i)).ge).trans
-      (kerSet_le _ _ (mem_preimage.mpr (mem_singleton _)))
+  refine eq_of_forall_le_iff fun u => ?_
+  simp only [le_kerSet_iff, ← he, mem_preimage, mem_singleton_iff]
+  exact ⟨fun ⟨h, k⟩ => ⟨h, fun j hj => ⟨h, fun i e => k i (e ▸ hj)⟩⟩,
+    fun ⟨h, k⟩ => ⟨h, fun i hs => (k _ hs).2 i rfl⟩⟩
 
 section Coarsen
 

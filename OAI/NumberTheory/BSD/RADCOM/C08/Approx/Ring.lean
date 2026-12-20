@@ -142,13 +142,8 @@ theorem rk_triangle (f g h : R) : rk (f - h) ≤ rk (f - g) + rk (g - h) := by
   simpa using Lab.add_le (f - g) (g - h)
 
 theorem rk_sum_le {I : Type*} (w : Finset I) (a : I → R) :
-    rk (∑ i ∈ w, a i) ≤ ∑ i ∈ w, rk (a i) := by
-  classical
-  induction w using Finset.induction_on with
-  | empty => simp
-  | @insert i w hi ih =>
-    simp only [Finset.sum_insert hi]
-    exact (Lab.add_le _ _).trans (by gcongr)
+    rk (∑ i ∈ w, a i) ≤ ∑ i ∈ w, rk (a i) :=
+  Finset.le_sum_of_subadditive rk Lab.rk_zero.le Lab.add_le w a
 
 /-! ### Utilities for ring equations with a right factor attached -/
 

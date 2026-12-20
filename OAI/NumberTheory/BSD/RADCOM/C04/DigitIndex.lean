@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 public import Mathlib.Basic.Real.Basic
@@ -36,17 +37,11 @@ lemma zero : IndexLegal H G 0 :=
 lemma single {i : α} {t : ℝ} (hi : G i) (hn : 0 ≤ t) (ht : t ∈ H) :
     IndexLegal H G (Finsupp.single i t) := by
   classical
-  refine ⟨single_nonneg.mpr hn, ?_, ?_⟩
-  · intro j
-    rw [single_apply]
-    split
-    · exact ht
-    · exact H.zero_mem
-  · intro j
-    rw [single_apply]
-    split
-    · next h => exact fun _ => h ▸ hi
-    · exact fun h => (h rfl).elim
+  refine ⟨single_nonneg.mpr hn, fun j => ?_, fun hj => (single_apply_ne_zero.mp hj).1 ▸ hi⟩
+  rw [single_apply]
+  split
+  · exact ht
+  · exact H.zero_mem
 
 lemma add (hx : IndexLegal H G x) (hy : IndexLegal H G y) : IndexLegal H G (x + y) := by
   refine ⟨add_nonneg hx.nonneg hy.nonneg, fun i => H.add_mem (hx.mem i) (hy.mem i), ?_⟩
@@ -63,17 +58,10 @@ lemma sub (hx : IndexLegal H G x) (hy : IndexLegal H G y) (hyx : y ≤ x) :
 
 lemma of_select (hx : IndexLegal H G x) (hy : IndexLegal H G y)
     {z : α →₀ ℝ} (h : ∀ i, z i = x i ∨ z i = y i) :
-    IndexLegal H G z := by
-  constructor
-  · intro i; cases h i <;> rename_i e
-    · rw [e]; exact hx.nonneg i
-    · rw [e]; exact hy.nonneg i
-  · intro i; cases h i <;> rename_i e
-    · rw [e]; exact hx.mem i
-    · rw [e]; exact hy.mem i
-  · intro i; cases h i <;> rename_i e
-    · rw [e]; exact hx.valid
-    · rw [e]; exact hy.valid
+    IndexLegal H G z :=
+  ⟨fun i => (h i).elim (· ▸ hx.nonneg i) (· ▸ hy.nonneg i),
+    fun i => (h i).elim (· ▸ hx.mem i) (· ▸ hy.mem i),
+    fun {i} => (h i).elim (· ▸ hx.valid) (· ▸ hy.valid)⟩
 
 lemma sup (hx : IndexLegal H G x) (hy : IndexLegal H G y) :
     IndexLegal H G (x ⊔ y) :=
@@ -119,11 +107,7 @@ lemma induction (hx : IndexLegal H G x) {P : (α →₀ ℝ) → Prop} (zero : P
     have hyi := notMem_support_iff.mp hi
     have e : (Finsupp.single i t + y) i = t := by simp [hyi]
     have hy : IndexLegal H G y := by
-      apply hx.of_select IndexLegal.zero
-      intro j
-      by_cases h : i = j
-      · subst j; right; exact hyi
-      · left; simp [h]
+      simpa [erase_add, erase_of_notMem_support hi] using hx.erase i
     rw [add_comm]
     refine step y i t hy (hx.valid (ne_of_eq_of_ne e ht)) hyi ?_ ?_ (ih hy)
     · refine lt_of_le_of_ne ?_ (Ne.symm ht)
@@ -165,8 +149,7 @@ lemma wt_strictMono : StrictMono wt := by
   intro x y h
   rw [← sub_pos, ← map_sub, wt_eq]
   have hp : 0 < y - x := sub_pos.mpr h
-  have hn : (y - x).support.Nonempty :=
-    Finset.nonempty_iff_ne_empty.mpr (mt Finsupp.support_eq_empty.mp hp.ne')
+  have hn : (y - x).support.Nonempty := Finsupp.support_nonempty_iff.mpr hp.ne'
   exact Finset.sum_pos (fun p h => lt_of_le_of_ne (hp.le p)
     (Ne.symm (Finsupp.mem_support_iff.mp h))) hn
 

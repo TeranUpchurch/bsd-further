@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Analysis.Convex.Radon
 public import Mathlib.Topology.Algebra.Module.Basic
@@ -44,7 +45,6 @@ theorem locus_anti {s t : Finset (Cell X)} (h : s ⊆ t) :
 
 theorem compact_locus s : IsCompact (D.locus s) := by
   apply D.compact.inter_right
-  rw [Set.ofPred_forall]
   simp only [Set.ofPred_forall]
   exact isClosed_iInter fun c => isClosed_iInter fun _ => c.closed
 

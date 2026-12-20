@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.HeckeWeil.AR.Gap
@@ -100,13 +101,9 @@ lemma gap_shift_right (x y : X) (s : ℝ) :
 
 lemma d1_shift_self (x : X) (s t : ℝ) :
     d1 (shift x s) (shift x t) = rate X * |s - t| := by
-  rcases le_total s t with h | h
-  · rw [d1_of_le (monotone_shift x h), len_shift, len_shift,
-      abs_of_nonpos (sub_nonpos.mpr h)]
-    ring
-  · rw [d1_of_ge (monotone_shift x h), len_shift, len_shift,
-      abs_of_nonneg (sub_nonneg.mpr h)]
-    ring
+  rw [d1_eq_sub, ← (monotone_shift x).map_sup, ← (monotone_shift x).map_inf, len_shift,
+    len_shift, ← max_sub_min_eq_abs']
+  ring
 
 lemma InCap.capped (h : InCap a b x) : Capped x := ⟨a, b, h⟩
 

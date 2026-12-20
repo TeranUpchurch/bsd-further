@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.Transcendence.Schanuel.CAT.PointedLimit
@@ -43,12 +44,8 @@ instance map {U : Ultrafilter ι} [FreeUl U] (e : ι ≃ κ) : FreeUl (U.map e) 
 /-- On ℕ this is just escaping to infinity. -/
 theorem le_atTop (U : Ultrafilter ℕ) [FreeUl U] : (U : Filter ℕ) ≤ atTop := by
   obtain ⟨f, hf⟩ := UL.Free.exists_tendsto (U := U)
-  apply tendsto_id'.mp
-  apply tendsto_atTop.2
-  intro n
-  let m := (Finset.range n).sup f
-  filter_upwards [hf.eventually (eventually_gt_atTop m)] with i hi
-  exact le_of_not_gt fun h => hi.not_ge (Finset.le_sup (f := f) (Finset.mem_range.mpr h))
+  rw [← Nat.cofinite_eq_atTop] at hf ⊢
+  exact hf.le_comap.trans (comap_cofinite_le f)
 
 end FreeUl
 

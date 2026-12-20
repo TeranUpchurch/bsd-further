@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import Mathlib.Analysis.SpecificLimits.Normed
 
@@ -70,11 +71,9 @@ theorem pull {q : Die Y} (e : X ≃ Y) (he : ∀ x, p.w x = q.w (e x))
 
 theorem hasSum_prod {f : X → ℝ} {g : Y → ℝ} (hf : HasSum f a) (hg : HasSum g b) :
     HasSum (fun z : X × Y => f z.1 * g z.2) (a*b) :=
-  hf.mul hg (by
-    apply Summable.of_norm
-    apply Summable.mul_norm
-    · simpa only [Real.norm_eq_abs] using hf.summable.abs
-    · simpa only [Real.norm_eq_abs] using hg.summable.abs)
+  hf.mul hg (summable_mul_of_summable_norm
+    (by simpa only [Real.norm_eq_abs] using hf.summable.abs)
+    (by simpa only [Real.norm_eq_abs] using hg.summable.abs))
 
 def pair (p : Die X) (q : Die Y) : Die (X × Y) where
   w z := p.w z.1 * q.w z.2

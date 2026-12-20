@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.BSD.RADCOM.Cat.FreeUl
@@ -98,20 +99,11 @@ def q (s : Signal) : ℍ := limUnder NW.ul fun x => (s.val x).q
 
 lemma tendsto_q (s : Signal) : Tendsto (fun x => (s.val x).q) NW.ul (𝓝 s.q) := by
   obtain ⟨C, hC⟩ := s.norm_bdd
-  let g := fun x => (s.val x).q
-  have mem : Metric.closedBall (0 : ℍ) C ∈ (NW.ul.map g) := by
-    change g ⁻¹' _ ∈ (NW.ul : Filter _)
-    apply Filter.mem_of_superset Filter.univ_mem
-    intro x _
-    change g x ∈ Metric.closedBall 0 C
-    exact Metric.mem_closedBall.mpr (by simpa [g] using hC x)
-  obtain ⟨r, -, hr⟩ := (isCompact_closedBall _ _).ultrafilter_le_nhds (NW.ul.map g) (le_principal_iff.mpr mem)
-  have h : Tendsto g NW.ul (𝓝 r) := by
-    rw [Tendsto, ← Ultrafilter.coe_map]
-    exact hr
-  have hq : s.q = r := h.limUnder_eq
-  rw [hq]
-  exact h
+  have hm : ∀ᶠ x in (NW.ul : Filter NW), (s.val x).q ∈ Metric.closedBall (0 : ℍ) C :=
+    Eventually.of_forall fun x => by simpa using hC x
+  obtain ⟨r, -, hr⟩ := (isCompact_closedBall (0 : ℍ) C).ultrafilter_le_nhds'
+    (NW.ul.map fun x => (s.val x).q) hm
+  exact tendsto_nhds_limUnder ⟨r, hr⟩
 
 @[simp] lemma q_const (p : Pulse) : (const p).q = p.q :=
   tendsto_nhds_unique (tendsto_q (const p)) tendsto_const_nhds

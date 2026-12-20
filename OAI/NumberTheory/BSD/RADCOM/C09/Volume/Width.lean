@@ -126,9 +126,8 @@ lemma sub_le [Fintype ι] (hf : WidthFn f) {k l u : ι → ℝ} (hk : k ≤ u) (
   apply Finset.sum_congr rfl
   intro i _
   change max (k i) (l i) - k i + (max (k i) (l i) - l i) = |k i - l i|
-  rcases le_total (k i) (l i) with hi|hi
-  · rw [max_eq_right hi, abs_sub_comm, abs_of_nonneg (sub_nonneg.mpr hi), sub_self, add_zero]
-  · rw [max_eq_left hi, abs_of_nonneg (sub_nonneg.mpr hi), sub_self, zero_add]
+  rw [← max_sub_min_eq_abs']
+  linarith [min_add_max (k i) (l i)]
 
 lemma sub_tendsto [Finite ι] {α : Type*} {L : Filter α} {F : α → (ι → ℝ) → ℝ}
     (hf : ∀ n, WidthFn (F n)) {k l : α → ι → ℝ} {u : ι → ℝ}

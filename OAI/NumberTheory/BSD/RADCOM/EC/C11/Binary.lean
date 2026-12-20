@@ -237,10 +237,8 @@ section primitive
 
 variable {w : BVec}
 
-lemma ne_zero_of_primitive (h : IsCoprime (w 0) (w 1)) : w ≠ 0 := by
-  rintro rfl
-  obtain ⟨a,b,h⟩ := h
-  simp at h
+lemma ne_zero_of_primitive (h : IsCoprime (w 0) (w 1)) : w ≠ 0 :=
+  h.ne_zero
 
 lemma exists_perp_dot_one (h : IsCoprime (w 0) (w 1)) :
     ∃ v : BVec, perp w ⬝ᵥ v = 1 := by

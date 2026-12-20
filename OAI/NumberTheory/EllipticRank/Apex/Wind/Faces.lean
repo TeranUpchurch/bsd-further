@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 public import OAI.NumberTheory.EllipticRank.Apex.Wind.Sector
 public import Mathlib.Analysis.Normed.Operator.Banach
@@ -69,8 +70,7 @@ theorem cone_faces : p ∈ K.cone ↔ ∀ f ∈ K.faces, f p ≤ 0 := by
   have p0 : 0 ≤ p none := by simpa using h _ K.back_mem_faces
   obtain ⟨x,hx⟩ := K.nonempty
   have lim : Tendsto (fun t : ℝ => p + t • dir x) (𝓝[>] 0) (𝓝 p) :=
-    by simpa [ContinuousWithinAt] using! (continuous_const.add (continuous_id'.smul continuous_const) :
-      Continuous (fun t : ℝ => p + t • dir x)).continuousWithinAt (x := 0) (s := Ioi 0)
+    tendsto_nhdsWithin_of_tendsto_nhds (Continuous.tendsto' (by fun_prop) 0 p (by simp))
   refine ((K.cone_slice_compact (p none + 1)).isClosed.mem_of_tendsto lim ?_).1
 
   filter_upwards [Ioc_mem_nhdsGT zero_lt_one] with t ht
@@ -97,10 +97,8 @@ end Sector
 
 theorem interior_half {f : Face ι} (hf : f ≠ 0) (r : ℝ) :
     interior (f ⁻¹' Iic r) = f ⁻¹' Iio r := by
-  have e : f.toLinearMap ≠ 0 := fun e => hf (DFunLike.ext _ _ (fun x => by
-    have := DFunLike.congr_fun e x; exact this))
-  have o := f.isOpenMap (LinearMap.surjective_of_ne_zero e)
-  rw [← o.preimage_interior_eq_interior_preimage f.continuous, interior_Iic]
+  rw [← (f.isOpenMap_of_ne_zero hf).preimage_interior_eq_interior_preimage f.continuous,
+    interior_Iic]
 
 namespace Sector
 variable {K : Sector ι} {p : Mom ι}

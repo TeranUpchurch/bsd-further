@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.RankCircuits.LT.Arch.Shell
@@ -181,9 +182,7 @@ lemma exists_wave {f : ℝ → ℝ}
           x (by fun_prop)))).congr_of_eventuallyEq ?_
       filter_upwards [eventually_gt_nhds hx] with y hy
       simp [u, max_eq_left (show 1 ≤ y/2 by linarith)]
-    · have h1 : 1 < Real.cosh 1 := by
-        apply (Real.arcosh_lt_arcosh zero_lt_one (Real.cosh_pos _)).mp
-        rw [Real.arcosh_zero, Real.arcosh_cosh zero_le_one]; norm_num
+    · have h1 : 1 < Real.cosh 1 := Real.one_lt_cosh.mpr one_ne_zero
       refine (contDiffAt_const (c := (0:ℝ))).congr_of_eventuallyEq ?_
       filter_upwards [eventually_lt_nhds (show x < 2 * Real.cosh 1 by linarith)] with y hy
       apply hz

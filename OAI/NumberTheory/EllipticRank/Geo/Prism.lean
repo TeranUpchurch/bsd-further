@@ -1,3 +1,4 @@
+/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import Mathlib.Data.ZMod.Basic
@@ -55,10 +56,8 @@ theorem write_comm (h : P.Apart P') (h' : P'.Apart P) (f g x) :
 
 def black (X : Type) [AddCommGroup X] : Prism X := ⟨0, fun _ => rfl⟩
 
-@[simp] theorem mass_black : (black X).mass = 1 := by
-  let e : Unit ≃ (black X).Fix :=
-    ⟨fun _ => ⟨0,rfl⟩,fun _ => (),fun _ => rfl,fun f => Subtype.ext f.property⟩
-  simp [mass,←Nat.card_congr e]
+@[simp] theorem mass_black : (black X).mass = 1 :=
+  Nat.card_eq_one_iff_exists.mpr ⟨⟨0,rfl⟩,fun f => Subtype.ext f.property.symm⟩
 
 theorem apart_black : P.Apart (black X) := fun _ => map_zero _
 

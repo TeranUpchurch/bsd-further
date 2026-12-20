@@ -240,10 +240,8 @@ instance : IsZeroOrProbabilityMeasure L.prob := by
     infer_instance
   · infer_instance
 
-lemma ae_prob : ae L.prob = ae L.law := by
-  ext s
-  rw [mem_ae_iff, mem_ae_iff, prob, Measure.smul_apply, smul_eq_mul, mul_eq_zero,
-    ENNReal.inv_eq_zero, or_iff_right (measure_ne_top _ _)]
+lemma ae_prob : ae L.prob = ae L.law :=
+  Measure.ae_ennreal_smul_measure_eq (ENNReal.inv_ne_zero.mpr (measure_ne_top _ _)) _
 
 lemma prob_map {f : α → β} (hf : Measurable f) :
     (L.map f).prob = L.prob.map f := by
