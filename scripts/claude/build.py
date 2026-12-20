@@ -76,7 +76,11 @@ def fhash(paths):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('src'); ap.add_argument('out'); ap.add_argument('roots', nargs='+')
+    ap.add_argument('src'); ap.add_argument('out'); ap.add_argument('roots', nargs='*')
+    ap.add_argument('--roots-file', help='file with one root module per line, added to ROOT_MODULE...')
+    ap.add_argument('--skip-missing', action='store_true', help='ignore roots that have no source file')
+    ap.add_argument('--manifest', help='write a JSON record of this run: stamp records of the roots, failures, '
+                                       'and the list of files written (for a distributed build)')
     ap.add_argument('--base'); ap.add_argument('--jobs', type=int, default=4)
     ap.add_argument('--threads', type=int, default=2); ap.add_argument('--first')
     ap.add_argument('--min-mem', type=float, default=4.0, help='GB that must stay available before starting a job')
@@ -94,7 +98,17 @@ def main():
     srcfile = lambda m: os.path.join(src, rel(m) + '.lean')
 
     # import graph of the cone
-    deps, missing, todo = {}, [], list(a.roots)
+    roots = list(a.roots)
+    if a.roots_file:
+        roots += [l.split()[0] for l in open(a.roots_file) if l.strip() and not l.startswith('#')]
+    if a.skip_missing:
+        gone = [m for m in roots if not os.path.exists(srcfile(m))]
+        if gone:
+            print(f'skipping {len(gone)} roots without source, e.g. {gone[0]}')
+        roots = [m for m in roots if os.path.exists(srcfile(m))]
+    if not roots:
+        sys.exit('no roots')
+    deps, missing, todo = {}, [], list(roots)
     while todo:
         m = todo.pop()
         if m in deps:
@@ -146,6 +160,7 @@ def main():
     heapq.heapify(ready)
     running = {}
     built = reused = 0
+    newfiles, compiled, tried = [], [], {}
     t0 = time.time()
     os.makedirs(os.path.join(out, 'logs'), exist_ok=True)
     logf = open(os.path.join(out, 'build.log'), 'a')
@@ -231,6 +246,7 @@ def main():
                    LEAN_NUM_THREADS=str(a.threads), LEAN_ABORT_ON_PANIC='1')
         cmd = ((['flock', '-n', '-E', '99', a.lock] if a.idle else ['flock', a.lock]) if a.lock else []) \
             + ['nice', '-n', '19', 'ionice', '-c3', LEAN] + options(m) + ['-o', o + '.olean', '-i', o + '.ilean', rel(m) + '.lean']
+        tried[m] = stamp
         running[m] = (subprocess.Popen(cmd, cwd=src, env=env, stdout=open(lp, 'w'), stderr=subprocess.STDOUT),
                       stamp, time.time(), lp)
 
@@ -269,6 +285,8 @@ def main():
                 with open(stampfile(out, m), 'w') as f:
                     json.dump(rec, f)
                 built += 1
+                compiled.append(m)
+                newfiles.extend(rel(m) + e for e in EXT + ['.stamp'] if os.path.exists(os.path.join(out, rel(m) + e)))
                 if os.path.getsize(lp) == 0:
                     os.remove(lp)
                 log(f'ok {m} {secs}')
@@ -295,6 +313,13 @@ def main():
     json.dump({'total': len(deps), 'ok': done, 'built': built, 'reused': reused, 'failed': failed, 'blocked': blocked,
                'running': [], 'elapsed': round(time.time() - t0), 'time': time.strftime('%F %T'), 'finished': True},
               open(os.path.join(out, 'status.json'), 'w'))
+    if a.manifest:
+        want_roots = set(roots)
+        json.dump({'records': {m: info[m] for m in deps if state.get(m) == 'ok' and (m in want_roots or m in tried)},
+                   'failed': {m: tried.get(m, '') for m in failed},
+                   'compiled': compiled, 'files': newfiles, 'wall': round(time.time() - t0),
+                   'secs': round(sum(info[m]['secs'] for m in compiled), 1)},
+                  open(a.manifest, 'w'))
     for m in failed[:40]:
         print('FAILED', m)
     sys.exit(1 if failed else 0)

@@ -28,14 +28,14 @@ jobs:
           persist-credentials: false
       - id: cfg
         run: |
-          echo "run=$(cat scripts/claude/base-run 2>/dev/null || true)" >> "$GITHUB_OUTPUT"
-          echo "roots=$(awk -v s=${{ matrix.shard }} 'NF && $0 !~ /^#/ {print $1}' scripts/claude/probe.list | LC_ALL=C sort | awk -v s=${{ matrix.shard }} '(NR-1) % 12 == s' | paste -sd' ')" >> "$GITHUB_OUTPUT"
+          echo "bases=$(grep -E '^[0-9]+$' scripts/claude/base-run 2>/dev/null | paste -sd' ' || true)" >> "$GITHUB_OUTPUT"
+          awk 'NF && $0 !~ /^#/ {print $1}' scripts/claude/probe.list | LC_ALL=C sort | awk -v s=${{ matrix.shard }} '(NR-1) % 12 == s' > "$RUNNER_TEMP/roots.txt"
+          wc -l < "$RUNNER_TEMP/roots.txt"
       - uses: ./.github/actions/claude-build
         with:
-          from-run: ${{ steps.cfg.outputs.run }}
-          upload: 'false'
+          base-runs: ${{ steps.cfg.outputs.bases }}
           minutes: '120'
-          roots: ${{ steps.cfg.outputs.roots }}
+          roots-file: ${{ runner.temp }}/roots.txt
       - name: Probe
         run: |
           export BSD_LEAN="$(command -v lean)"
