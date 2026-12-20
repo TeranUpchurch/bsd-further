@@ -1,4 +1,3 @@
-/- Modified by the bsd-further project from OpenAI Math, result 386. -/
 module
 
 public import OAI.NumberTheory.EllipticRank.Housing.Ops
@@ -63,7 +62,7 @@ theorem mul (b : Scalar S v) : Scalar S (S.mul u v) where
     · simp [h]
     obtain ⟨i, ai, bi⟩ := Stock.edge_mul h
     rw [a.mul_left ai, abs_mul]
-    exact mul_le_one₀ (a.trit ..) (abs_nonneg _) (b.trit ..)
+    exact OAI.OrderedMultiplication.mul_le_one_of_nonneg_right (a.trit ..) (abs_nonneg _) (b.trit ..)
   row h k := by
     obtain ⟨i, ai, bi⟩ := Stock.edge_mul h
     obtain ⟨j, aj, bj⟩ := Stock.edge_mul k
@@ -109,7 +108,7 @@ theorem post (g : Gate S G) (a : Scalar S u) : Gate S (S.post u G) where
     · simp [h]
     obtain ⟨i, ai, gi⟩ := Stock.edge_post h
     rw [a.post_apply ai, abs_mul]
-    exact mul_le_one₀ (a.trit ..) (abs_nonneg _) (g.trit ..)
+    exact OAI.OrderedMultiplication.mul_le_one_of_nonneg_right (a.trit ..) (abs_nonneg _) (g.trit ..)
   tags h := by
     obtain ⟨i, ai, gi⟩ := Stock.edge_post h
     rw [a.place ai]
@@ -121,7 +120,7 @@ theorem pre (g : Gate S G) (a : Scalar S u) : Gate S (S.pre G u) where
     · simp [h]
     obtain ⟨i, gi, ai⟩ := Stock.edge_pre h
     rw [a.pre_apply ai, abs_mul]
-    exact mul_le_one₀ (g.trit ..) (abs_nonneg _) (a.trit ..)
+    exact OAI.OrderedMultiplication.mul_le_one_of_nonneg_right (g.trit ..) (abs_nonneg _) (a.trit ..)
   tags h := by
     obtain ⟨i, gi, ai⟩ := Stock.edge_pre h
     rw [← a.place ai]
